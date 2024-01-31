@@ -1,0 +1,30 @@
+##
+# Tries to find how many job we can run at once in a foreach loop (i.e. its parallelism).
+# This is probably not something you need to run standalone, manually.
+version: v0.2.0
+input:
+  root: RootObject
+  objects:
+    RootObject:
+      id: RootObject
+      properties:
+        config:
+          required: true
+          type:
+            type_id: ref
+            id: InputPerJobResource
+            namespace: $.steps.compute_parallelism.starting.inputs.input
+steps:
+  compute_parallelism:
+    plugin:
+      deployment_type: image
+      src: localhost/beagle
+    step: compute_parallelism
+    input:
+      job_memory: !expr $.input.config.job_memory
+      job_cpu_threads: !expr $.input.config.job_cpu_threads
+outputs:
+  success:
+    parallelism: !expr $.steps.compute_parallelism.outputs.success.parallelism
+    mem: !expr $.steps.compute_parallelism.outputs.success.available_memory
+    cpu: !expr $.steps.compute_parallelism.outputs.success.num_cpu

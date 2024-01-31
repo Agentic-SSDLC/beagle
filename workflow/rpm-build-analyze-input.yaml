@@ -1,0 +1,17 @@
+rpms:
+  - binutils
+  - dbus
+
+config:
+  storage_path: ./output
+
+  job_resource_config:
+    job_memory: 4GB
+    job_cpu_threads: 2
+
+  queries:
+    cpp: "codeql/cpp-queries:codeql-suites/cpp-security-and-quality.qls codeql/cpp-queries:codeql-suites/cpp-security-experimental.qls codeql/cpp-queries:codeql-suites/cpp-security-extended.qls"
+    python: "codeql/python-queries:codeql-suites/python-security-and-quality.qls codeql/python-queries:codeql-suites/python-security-experimental.qls codeql/python-queries:codeql-suites/python-security-extended.qls"
+    go: "codeql/go-queries:codeql-suites/go-security-and-quality.qls codeql/go-queries:codeql-suites/go-security-experimental.qls codeql/go-queries:codeql-suites/go-security-extended.qls"
+
+  language: auto

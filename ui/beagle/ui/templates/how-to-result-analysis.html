@@ -1,0 +1,26 @@
+{{template "base.html" .}}
+
+{{define "title"}}Beagle - Not Implemented (yet){{end}}
+
+{{define "pre-section"}}{{end}}
+
+{{define "section"}}
+    <div>
+        <h1>How to result analysis</h1>
+{{if $.VsCodeEnabled}}
+	<p>Online VSCode:</p>
+	<ol>
+            <li>Click on "View results in vscode" button on the header of the results page</li>
+            <li>Double click on the "result.sarif" file to open the <a href="https://marketplace.visualstudio.com/items?itemName=MS-SarifVSCode.sarif-viewer" target="_blank" rel="noopener">SARIF Viewer</a> extension</li>
+	</ol>
+{{end}}
+	<p>Locally:</p>
+        <ol>
+            <li>Download the source code archive and sarif file for the operator (top right of the operator's results page)</li>
+            <li>Extract the source code archive and open VSCode in that directory</li>
+            <li>If you haven't done that already, install the <a href="https://marketplace.visualstudio.com/items?itemName=MS-SarifVSCode.sarif-viewer" target="_blank" rel="noopener">SARIF Viewer</a> extension in VSCode</li>
+            <li>Run the "SARIF: Show Panel" action in VSCode (Ctrl+Shift+P then type the action's name)</li>
+            <li>Load the downloaded SARIF file and browse the results</li>
+        </ol>
+    </div>
+{{end}}

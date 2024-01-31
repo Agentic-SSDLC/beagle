@@ -1,0 +1,35 @@
+# https://pkg.go.dev/k8s.io/client-go/rest#Request
+extensions:
+  - addsTo:
+      pack: codeql/go-all
+      extensible: summaryModel
+    data: []
+      # string package, string type, boolean subtypes, string name, string signature, string ext, string input, string output, string kind, string provenance
+      #- ["sigs.k8s.io/controller-runtime/pkg/client", "Client", True, "Get", "", "", "Argument[1]", "Argument[2]", "taint", "manual"]
+  - addsTo:
+      pack: codeql/go-all
+      extensible: sourceModel
+    data:
+      # string package, string type, boolean subtypes, string name, string signature, string ext, string output, string kind, string provenance
+      - ["k8s.io/client-go/rest", "Result", True, "Get", "", "", "ReturnValue[0]", "remote-kube-rest-client", "manual"]
+      - ["k8s.io/client-go/rest", "Result", True, "ContentType", "", "", "Argument", "remote-kube-rest-client", "manual"]
+      - ["k8s.io/client-go/rest", "Result", True, "Into", "", "", "Argument", "remote-kube-rest-client", "manual"]
+      - ["k8s.io/client-go/rest", "Result", True, "Raw", "", "", "ReturnValue[0]", "remote-kube-rest-client", "manual"]
+      - ["k8s.io/client-go/rest", "Result", True, "StatusCode", "", "", "Argument", "remote-kube-rest-client", "manual"]
+  - addsTo:
+      pack: codeql/go-all
+      extensible: sinkModel
+    data:
+      # string package, string type, boolean subtypes, string name, string signature, string ext, string input, string kind, string provenance
+      - ["k8s.io/client-go/rest", "Request", True, "Name", "", "", "Argument", "remote-kube-rest-client", "manual"]
+      - ["k8s.io/client-go/rest", "Request", True, "Namespace", "", "", "Argument", "remote-kube-rest-client", "manual"]
+      - ["k8s.io/client-go/rest", "Request", True, "NamespaceIfScoped", "", "", "Argument[0]", "remote-kube-rest-client", "manual"]
+      - ["k8s.io/client-go/rest", "Request", True, "Param", "", "", "Argument", "remote-kube-rest-client", "manual"]
+      - ["k8s.io/client-go/rest", "Request", True, "Prefix", "", "", "Argument", "remote-kube-rest-client", "manual"]
+      - ["k8s.io/client-go/rest", "Request", True, "RequestURI", "", "", "Argument", "remote-kube-rest-client", "manual"]
+      - ["k8s.io/client-go/rest", "Request", True, "Resource", "", "", "Argument", "remote-kube-rest-client", "manual"]
+      - ["k8s.io/client-go/rest", "Request", True, "SetHeader", "", "", "Argument", "remote-kube-rest-client", "manual"]
+      - ["k8s.io/client-go/rest", "Request", True, "Suffix", "", "", "Argument", "remote-kube-rest-client", "manual"]
+      - ["k8s.io/client-go/rest", "Request", True, "Verb", "", "", "Argument", "remote-kube-rest-client", "manual"]
+      - ["k8s.io/client-go/rest", "Request", True, "VersionedParams", "", "", "Argument[0]", "remote-kube-rest-client", "manual"]
+      - ["k8s.io/client-go/rest", "Config", True, "AddUserAgent", "", "", "Argument[1]", "remote-kube-rest-client", "manual"]

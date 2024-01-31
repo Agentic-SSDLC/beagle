@@ -1,0 +1,31 @@
+<!DOCTYPE qhelp PUBLIC
+  "-//Semmle//qhelp//EN"
+  "qhelp.dtd">
+<qhelp>
+
+<overview>
+<p>
+Finds code patterns where a Kubernetes client is created through the <code>ClientCmd</code> API with credentials from a <code>.kubeconfig</code> file. A configuration directive for <code>.kubeconfig</code> exists to retrieve credentials by calling an arbitrary command. This constitutes a Remote Code Execution (RCE) vector if an attacker can control or poison the <code>.kubeconfig</code> configuration file.
+</p>
+<p>
+This rule matches both the Kubernetes (<code>k8s.io/client-go/kubernetes</code>) and OpenShift (<code>github.com/openshift/client-go/%</code>) <code>ClientCmd</code> APIs.
+</p>
+</overview>
+
+<recommendation>
+<p>
+If the <code>.kubeconfig</code> file is provided in full, ensure the <code>config.AuthInfos[].Exec</code> field are set to <code>nil</code>. If the credentials to connect a cluster are not provided as an assembled file, consider creating the configuration manually instead by filling go structures.
+</p>
+</recommendation>
+
+<example>
+<p>Simplest vulnerable example, direct load of a byte array representation for the credentials file:</p>
+<sample src="k8sClientCmdRce.go"/>
+</example>
+
+<references>
+<li>
+Kubeconfig reference: <a href="https://kubernetes.io/docs/reference/config-api/kubeconfig.v1/#ExecConfig">ExecConfig specifies a command to provide client credentials.</a>.
+</li>
+</references>
+</qhelp>

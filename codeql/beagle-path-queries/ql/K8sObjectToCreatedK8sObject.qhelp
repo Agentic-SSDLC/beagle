@@ -1,0 +1,26 @@
+<!DOCTYPE qhelp PUBLIC
+  "-//Semmle//qhelp//EN"
+  "qhelp.dtd">
+<qhelp>
+
+<overview>
+<p>
+This query looks for Kubernetes objects that are retrieved from the Kubernetes API by a <code>Get()</code> then proceed to be updated/patched or whose data is used to create a new Kubernetes object. This gives insight into which resources are handled by the operator. In a Kubernetes system, user inputs are kubernetes objects (like a Pod or a Custom Resource). Results for this query show the Taint Analysis results, allowing to mark user inputs as tainted and follow them even if they are transformed.
+
+</p>
+</overview>
+
+<recommendation>
+<p>
+This query is purely for information purposes, it does not model a vulnerability.
+</p>
+</recommendation>
+
+<example>
+<p>N/A</p>
+</example>
+
+<references>
+<li><a href="https://kubernetes.io/docs/concepts/extend-kubernetes/api-extension/custom-resources/">Custom Resources</a></li>
+</references>
+</qhelp>

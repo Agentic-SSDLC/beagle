@@ -1,0 +1,9 @@
+---
+library: false
+warnOnImplicitThis: false
+name: redhat/beagle-path-queries
+version: 0.0.1
+dependencies:
+  redhat/beagle-lib: "*"
+  codeql/go-all: ^5.0.5
+defaultSuiteFile: all-security.qls

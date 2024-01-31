@@ -1,0 +1,7 @@
+workflow/go-modules/
+workflow/output/
+workflow/rpm-output/
+workflow/codeql-queries-cache/
+**/*.qlx
+ui/beagle-ui
+**/*.disabled

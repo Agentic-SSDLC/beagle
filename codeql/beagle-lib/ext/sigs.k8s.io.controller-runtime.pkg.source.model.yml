@@ -1,0 +1,7 @@
+extensions:
+  - addsTo:
+      pack: codeql/go-all
+      extensible: summaryModel
+    data:
+      # string package, string type, boolean subtypes, string name, string signature, string ext, string input, string output, string kind, string provenance
+      - ["sigs.k8s.io/controller-runtime/pkg/source", "", False, "Kind", "", "", "Argument[1]", "ReturnValue", "taint", "manual"]

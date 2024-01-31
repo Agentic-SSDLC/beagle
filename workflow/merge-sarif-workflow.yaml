@@ -1,0 +1,42 @@
+version: v0.2.0
+input:
+  root: ForEachMixerMergeSarifFileInput
+  objects:
+    ForEachMixerMergeSarifFileInput:
+      id: ForEachMixerMergeSarifFileInput
+      properties:
+        base_path:
+          required: true
+          type:
+            type_id: string
+        input_sarif_filenames:
+          required: true
+          type:
+            type_id: list
+            items:
+              type_id: string
+        sarif_merged_filename:
+          required: true
+          type:
+            type_id: string
+steps:
+  foreach_mixer_sarif_merge_step:
+    plugin:
+      src: localhost/beagle
+      deployment_type: image
+    step: foreach_mixer_sarif_merge_step
+    input:
+      base_path: !expr $.input.base_path
+      input_sarif_filenames: !expr $.input.input_sarif_filenames
+      sarif_merged_filename: !expr $.input.sarif_merged_filename
+  workflow_loop:
+    kind: foreach
+    items: !expr $.steps.foreach_mixer_sarif_merge_step.outputs.success.items
+    workflow: merge-sarif-subworkflow.yaml
+    parallelism: 10
+outputs:
+  success:
+    items: !expr $.steps.workflow_loop.outputs.success
+###
+# I can't obtain the workflow_loop error due to some deserialization thingy...
+###

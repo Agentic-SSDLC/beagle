@@ -1,0 +1,49 @@
+<!DOCTYPE qhelp PUBLIC
+  "-//Semmle//qhelp//EN"
+  "qhelp.dtd">
+<qhelp>
+
+<overview>
+<p>
+Finds controller builder watch operations (<code>For()</code>, <code>Owns()</code>,
+<code>Watches()</code>, <code>WatchesMetadata()</code>) on a resource type that is also listed in
+<code>client.Options.Cache.DisableFor</code>. The <code>DisableFor</code> option only affects
+<code>client.Get()</code> and <code>client.List()</code> calls — it does not prevent the controller
+builder from creating a cluster-wide informer for that type through a completely independent code
+path.
+</p>
+<p>
+This is anti-pattern #2 from the article below. Developers often assume <code>DisableFor</code>
+prevents all caching for a type, but builder-created informers bypass it entirely.
+</p>
+</overview>
+
+<recommendation>
+<p>
+Align <code>DisableFor</code> with your controller builder configuration. Either remove the type
+from <code>DisableFor</code> (if you need the builder watch and want it cached), or remove the
+<code>Owns()</code>/<code>Watches()</code> call and use an uncached reader instead:
+</p>
+<sample language="go">// Option A: keep the watch, add a label selector via ByObject
+mgr, err := ctrl.NewManager(cfg, manager.Options{
+    Cache: cache.Options{
+        ByObject: map[client.Object]cache.ByObject{
+            &amp;corev1.Secret{}: {Label: mySelector},
+        },
+    },
+})
+
+// Option B: remove the watch, use an uncached reader
+reader := mgr.GetAPIReader()
+reader.Get(ctx, key, secret)</sample>
+</recommendation>
+
+<references>
+<li>
+Red Hat Developers: <a href="https://developers.redhat.com/articles/2026/07/06/5-anti-patterns-cause-kubernetes-operator-vulnerabilities">5 anti-patterns that cause Kubernetes operator vulnerabilities</a>.
+</li>
+<li>
+controller-runtime client.CacheOptions: <a href="https://pkg.go.dev/sigs.k8s.io/controller-runtime/pkg/client#CacheOptions">DisableFor field</a>.
+</li>
+</references>
+</qhelp>

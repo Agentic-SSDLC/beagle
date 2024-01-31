@@ -1,0 +1,32 @@
+<!DOCTYPE qhelp PUBLIC
+  "-//Semmle//qhelp//EN"
+  "qhelp.dtd">
+<qhelp>
+
+<overview>
+<p>
+Finds code patterns to create sessions to AWS services using the SDK. To create a new session with an AWS service, the AWS configuration file containing credentials must be passed by filename to the API. The AWS credentials file contains a primitive allowing for executing an arbitrary command to retrieve the AWS key and secret. This is a Remote Code Execution (RCE) primitive if an attacker can control or poison the AWS credentials file. SDK <a href="github.com/aws/aws-sdk-go/service/">v1</a> and <a href="github.com/aws/aws-sdk-go-v2/service/">v2</a> are supported.
+</p>
+</overview>
+
+<recommendation>
+<p>
+If the AWS credentials file is dynamically generated from user-supplied data, make sure only the AWS Access and Secret Key are used. Furthermore, the contents of those two values must match the following regular expression
+</p>
+<pre>
+Access key: (?&lt;![A-Z0-9])[A-Z0-9]{20}(?![A-Z0-9])
+Secret key: (?&lt;![A-Za-z0-9/+=])[A-Za-z0-9/+=]{40}(?![A-Za-z0-9/+=])
+</pre>
+</recommendation>
+
+<example>
+<p>Vulnerable example, user controlled inputs used to create an AWS session:</p>
+<sample src="awsClientRce.go"/>
+</example>
+
+<references>
+<li>
+AWS CLI: <a href="https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-sourcing-external.html ">Source credentials with an external process</a>.
+</li>
+</references>
+</qhelp>

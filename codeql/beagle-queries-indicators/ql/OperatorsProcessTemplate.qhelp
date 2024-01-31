@@ -1,0 +1,28 @@
+<!DOCTYPE qhelp PUBLIC
+  "-//Semmle//qhelp//EN"
+  "qhelp.dtd">
+<qhelp>
+
+<overview>
+<p>
+The github.com/redhat-cop/operator-utils library offers functions to ease the creation kubernetes structures for arbitrary resources, it does so by executing YAML templates and decoding them to Go structures. However, Go does not support YAML templates by default, templating operations are operated on text templates, which do not escape the values supplied. The same goes for `text/Template.Execute*()` in the standard library.
+</p>
+<p>
+If an attacker can control the values inserted in the template, he will be able to (partially) rewrite and cut off the YAML document generated. Since this document is then unmarshalled to a Go structure for a kubernetes resource, the attacker can partially control the resulting Go structure.
+</p>
+</overview>
+
+<recommendation>
+<p>
+Do not use the templating functions/methods of this library. Manually build the Go structures for the expected Kubernetes resource.
+</p>
+</recommendation>
+
+<example>
+<p>Example of dangerous usage:</p>
+<sample src="operatorsProcessTemplate.go"/>
+</example>
+
+<references>
+</references>
+</qhelp>

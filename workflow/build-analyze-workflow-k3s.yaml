@@ -1,0 +1,64 @@
+version: v0.2.0
+input:
+  root: RootObject
+  objects:
+    RootObject:
+      id: RootObject
+      properties:
+        job_resource_config:
+          required: true
+          type:
+            type_id: ref
+            id: InputPerJobResource
+            namespace: $.steps.compute_parallelism.starting.inputs.input
+        number_k3s_nodes:
+          required: true
+          type:
+            type_id: integer
+            min: 1
+        storage_path:
+          required: true
+          type:
+            type_id: string
+        repo_urls:
+          required: true
+          type:
+            type_id: list
+            items:
+              type_id: string
+steps:
+  compute_parallelism:
+    # This only computes the parallelism value for one node, we can use several nodes.
+    plugin:
+      deployment_type: image
+      src: localhost/beagle
+    step: compute_parallelism
+    input:
+      job_memory: !expr $.input.job_resource_config.job_memory
+      job_cpu_threads: !expr $.input.job_resource_config.job_cpu_threads
+  query_compiler_step:
+    plugin:
+      src: quay.io/rh_ctf_2023/rh_ctf:beagle-test
+      deployment_type: image
+    step: query_compiler_step
+    input:
+      queries: "redhat/beagle-queries-indicators redhat/beagle-path-queries codeql/go-queries:codeql-suites/go-security-and-quality.qls codeql/go-queries:codeql-suites/go-security-experimental.qls codeql/go-queries:codeql-suites/go-security-extended.qls"
+  foreach_mixer_builder_step:
+    plugin:
+      src: quay.io/rh_ctf_2023/rh_ctf:beagle-test
+      deployment_type: image
+    step: foreach_mixer_builder_step
+    input:
+      phony_query_compiled: !expr $.steps.query_compiler_step.outputs.success.queries
+      storage_path: !expr $.input.storage_path
+      repo_urls: !expr $.input.repo_urls
+      job_resource_config: !expr $.input.job_resource_config
+  workflow_loop:
+    kind: foreach
+    items: !expr $.steps.foreach_mixer_builder_step.outputs.success.items
+    workflow: build-analyze-subworkflow-k3s.yaml
+    parallelism: !expr $.steps.compute_parallelism.outputs.success.parallelism * $.input.number_k3s_nodes
+outputs:
+  success:
+    items: !expr $.steps.workflow_loop.outputs.success
+    parallelism: !expr $.steps.compute_parallelism.outputs.success.parallelism * $.input.number_k3s_nodes

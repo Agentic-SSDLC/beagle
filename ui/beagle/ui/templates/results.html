@@ -1,0 +1,321 @@
+{{template "base.html" .}}
+
+{{define "title"}}Beagle - {{ .PrettyName }}{{end}}
+
+{{define "pre-section"}}
+<header class="header header-extra">
+    <section class="container">
+        <h1>{{ displayName .Result.Metadata }}</h1>
+        <div class="row">
+            <div class="column column-60">
+                <dl>
+                    <dt>Repository Url: <a href="{{ .Result.Metadata.RepoUrl }}" target="_blank" rel="noopener">{{ .Result.Metadata.RepoUrl }}</a></dt>
+                    <dt>Tag: {{ .Result.Metadata.VersionTag }}
+                        {{if .Result.Metadata.VersionCommitId}}
+                        <sl-tooltip>
+                            <span slot="content">"HEAD-xxx" indicates this was resolved from the git HEAD ref</span>
+                            <sl-icon name="question-circle"></sl-icon>
+                        </sl-tooltip>
+                        (<a href="{{ .Result.Metadata.Identifier }}/tree/{{ .Result.Metadata.VersionCommitId }}" target="_blank" rel="noopener">{{ .Result.Metadata.VersionCommitId }}</a>)</dt>
+                        {{end}}
+                    {{with .Result.Metrics.LinesOfCode}}
+                    <dt>Number of {{$.Result.Metadata.Language}} code lines scanned: {{humanizeLinesOfCode . }}</dt>
+                    {{end}}
+                    <dt>Build date: <sl-format-date month="long" day="numeric" year="numeric" date="{{ .Result.Metadata.BuiltAt }}"></sl-format-date></dt>
+                    <dt>Result count:
+                        <sl-tooltip>
+                            <span slot="content"><b>Error</b> This severity rating is <b>only</b> returned by "Other (standard library)".</span>
+                            <sl-icon name="dash-circle"></sl-icon> {{index .Result.Metrics.QueryResultsSeverity "error" }}
+                        </sl-tooltip>
+                        &nbsp;
+                        <sl-icon name="exclamation-triangle"></sl-icon> {{index .Result.Metrics.QueryResultsSeverity "warning" }}
+                        &nbsp;
+                        <sl-icon name="info-circle"></sl-icon> {{index .Result.Metrics.QueryResultsSeverity "info" }}
+                        &nbsp;
+                        <sl-tooltip>
+                            <span slot="content"><b>Recommendation</b> This severity rating is <b>only</b> returned by "Other (standard library)".</span>
+                            <sl-icon name="eye"></sl-icon> {{index .Result.Metrics.QueryResultsSeverity "recommendation" }}
+                        </sl-tooltip>
+                        </dt>
+
+                    <dt>Linked Active Offering(s):
+                    {{with .Result.SbomProducts}}
+                        <ul>
+                        {{range $i, $offering := .}}
+                            <li><a href="/offerings#{{ $offering.GeneratedId }}">{{ $offering.Name }}</a></li>
+                        {{end}}
+                        </ul>
+                    {{else}} None {{end}}
+                    </dt>
+                </dl>
+            </div>
+            <div class="column column-40">
+                <dl>
+                    {{if .Result.Metadata.VersionCommitId}}
+                    <dt><a href="{{ .Result.Metadata.Identifier }}/archive/{{ .Result.Metadata.VersionCommitId }}.zip" download="{{ .PrettyName }}-src.zip"><sl-icon name="file-earmark-arrow-down"></sl-icon> Source Code</a></dt>
+                    {{end}}
+                    <dt><a href="/result/{{ .PrettyName }}/download/database.zip" download="{{ .PrettyName }}-database.zip"><sl-icon name="file-earmark-arrow-down"></sl-icon> CodeQL Database</a></dt>
+                    <dt><a href="/result/{{ .PrettyName }}/download/result.sarif" download="{{ .PrettyName }}-result.sarif"><sl-icon name="file-earmark-arrow-down"></sl-icon> Sarif File</a></dt>
+                    <dt><a href="/result/{{ .PrettyName }}/download/metadata.json" download="{{ .PrettyName }}-metadata.json"><sl-icon name="file-earmark-arrow-down"></sl-icon> Metadata File</a></dt>
+                    <dt><sl-icon name="file-earmark-arrow-down"></sl-icon> Workflow Logs:
+                        {{range .WorkflowLogs }}
+                        <a href="/result/{{ $.PrettyName }}/download/{{.}}" download="{{.}}">{{.}}</a>
+                        {{end}}
+                    </dt>
+                    {{if $.VsCodeEnabled}}
+                    <a type="button" id="open-vscode" target="_blank" href="/result/{{ $.PrettyName }}/vscode/?folder=/config/{{ $.PrettyName }}"><button>View results in vscode <sl-icon name="box-arrow-up-right"></sl-icon></button></a>
+                    {{end}}
+                </dl>
+            </div>
+        </div>
+
+    </section>
+</header>
+{{end}}
+
+{{ define "SarifResult" }}
+{{ $ruleId := index . 0 }}
+{{ $results := index . 1 }}
+{{ $ruleLevel := index . 2 }}
+{{ $br := index . 3 }}
+{{ $filterResults := index . 4 }}
+{{ $queriesHelp := index . 5 }}
+<sl-details class="wider" id="{{ $ruleId }}">
+    <div slot="summary">
+        {{ $ruleId }}&nbsp;{{template "iconForRule" (valuesToArray $ruleId $br.Metrics.RuleToLevel)}} {{len $results}}
+    </div>
+
+    <div class="rule-info">
+        {{$desc := descriptionsForRuleId $br $ruleId}}
+        <div>
+        {{if $desc.ShortDescription}}
+            <p>{{$desc.ShortDescription}}</p>
+            <p>{{markDown $br $desc.FullDescription}}</p>
+        </div>
+        <div style="display: flex; justify-content: center">
+        {{if (index $queriesHelp $ruleId)}}
+            <sl-button name="button__drawer__{{ $ruleId }}">More Details</sl-button>
+        {{end}}
+        </div>
+        {{end}}
+    </div>
+
+    {{if (index $queriesHelp $ruleId)}}
+    <sl-drawer id="drawer__{{ $ruleId }}" label="{{ $ruleId }}" class="drawer-overview">
+        <div>
+            {{(index $queriesHelp $ruleId)}}
+        </div>
+    </sl-drawer>
+    {{end}}
+
+    <sl-details summary="Filter Results" class="details-disable-rotation">
+        <sl-icon name="funnel-fill" slot="expand-icon"></sl-icon>
+        <sl-icon name="funnel-fill" slot="collapse-icon"></sl-icon>
+        <p class="filter-result-help">An AND filtering logic is applied across all fields. "relatedLocation#" fields map to the values for the hyperlink.</p>
+
+        <form class="query-filter-form" id="filter_results" method="POST" action="#{{ $ruleId }}">
+            <input type="hidden" name="ruleId" value="{{$ruleId}}"/>
+            {{range $locFilterName, $selectorArray := (getResultsLocationsToSelector $filterResults $results)}}
+            <label for="{{$locFilterName}}">{{$locFilterName}}</label>
+            <sl-select name="{{$locFilterName}}" id="{{$locFilterName}}" value="{{getEnabledLocationTexts $selectorArray}}" size="medium" multiple clearable required>
+                {{range $selector := $selectorArray}}
+                    <sl-option value="{{$selector.SafeText}}">{{$selector.Text}}</sl-option>
+                {{end}}
+            </sl-select>
+            {{end}}
+            <div style="padding-top: 1rem">
+                <input class="button-outline" type="reset" value="Reset" />
+                <input class="button-primary float-right" type="submit" value="Filter">
+            </div>
+        </form>
+    </sl-details>
+
+    <ul>
+        {{range $result := $results}}
+            {{$location := (index $result.Locations 0).PhysicalLocation}}
+            {{$githubLink := locationToGithubURL $location $br}}
+            {{with (containsNewLine $result.Message.Text)}}
+                {{$resultsToDisplay := (shouldDisplayComplexResult $filterResults $result)}}
+                {{if $resultsToDisplay}}
+                    <li>Multiple results at position {{markDown $br $githubLink}}
+                        <sl-tooltip>
+                            <span slot="content">This is indicative of a dynamic expression</span>
+                            <sl-icon name="question-circle"></sl-icon>
+                        </sl-tooltip>
+                        <ol>
+                            {{range $i, $text := (splitNewLine $result.Message.Text)}}
+                                {{if containsInt $resultsToDisplay $i}}
+                                    <li>{{markDown $br " " $text}}</li>
+                                {{end}}
+                            {{end}}</ol>
+                    </li>
+                {{end}}
+            {{else}}
+                {{if shouldDisplaySimpleResult $filterResults $result}}
+                    <li>{{markDown $br $result.Message.Text " - " $githubLink}}</li>
+                {{end}}
+            {{end}}
+        {{end}}
+    </ul>
+</sl-details>
+{{ end }}
+
+{{define "iconForRule"}}
+    {{ $ruleId := index . 0 }}
+    {{ $ruleToLevel := index . 1 }}
+
+    {{ if eq (index $ruleToLevel $ruleId) "warning" }}
+        <sl-icon name="exclamation-triangle"></sl-icon>
+    {{else if eq (index $ruleToLevel $ruleId) "info" }}
+        <sl-icon name="info-circle"></sl-icon>
+    {{else if eq (index $ruleToLevel $ruleId) "error" }}
+        <sl-icon name="dash-circle"></sl-icon>
+    {{else if eq (index $ruleToLevel $ruleId) "recommendation" }}
+        <sl-icon name="eye"></sl-icon>
+    {{end}}
+{{end}}
+
+{{define "section"}}
+<form class="filter-form" id="filters" method="POST">
+    <label for="filter_queries">Filter Queries</label>
+    <sl-tree class="tree-selectable" id="filter_queries" name="filter_queries" selection="multiple">
+        {{if .BucketedResults.BeagleIndicators}}
+        <sl-tree-item {{categoryExpandedSelectedResult $.PreviousFilterQueries .BucketedResults.BeagleIndicators}}>
+            Beagle Indicators
+            {{range $ruleId, $results := .BucketedResults.BeagleIndicators}}
+                <sl-tree-item name="{{$ruleId}}" value="{{$ruleId}}" {{ruleSelected $.PreviousFilterQueries $ruleId}}>
+                    {{$ruleId}} &nbsp;
+                    {{template "iconForRule" (valuesToArray $ruleId $.Result.Metrics.RuleToLevel)}}
+                    {{index $.Result.Metrics.QueryResultsRuleIdCount $ruleId}}
+                </sl-tree-item>
+            {{end}}
+        </sl-tree-item>
+        {{end}}
+
+        {{if .BucketedResults.BeaglePathQueries}}
+            <sl-tree-item {{categoryExpandedSelectedResult $.PreviousFilterQueries .BucketedResults.BeaglePathQueries}}>
+                Beagle Path Queries
+                {{range $ruleId, $results := .BucketedResults.BeaglePathQueries}}
+                    <sl-tree-item name="{{$ruleId}}" value="{{$ruleId}}" {{ruleSelected $.PreviousFilterQueries $ruleId}}>
+                        {{$ruleId}} &nbsp;
+                        {{template "iconForRule" (valuesToArray $ruleId $.Result.Metrics.RuleToLevel)}}
+                        {{index $.Result.Metrics.QueryResultsRuleIdCount $ruleId}}
+                    </sl-tree-item>
+                {{end}}
+            </sl-tree-item>
+        {{end}}
+
+        {{if .BucketedResults.Other}}
+            <sl-tree-item {{categoryExpandedSelectedResult $.PreviousFilterQueries .BucketedResults.Other}}>
+                Other (standard library)
+                {{range $ruleId, $results := .BucketedResults.Other}}
+                    <sl-tree-item name="{{$ruleId}}" value="{{$ruleId}}" {{ruleSelected $.PreviousFilterQueries $ruleId}}>
+                        {{$ruleId}} &nbsp;
+                        {{template "iconForRule" (valuesToArray $ruleId $.Result.Metrics.RuleToLevel)}}
+                        {{index $.Result.Metrics.QueryResultsRuleIdCount $ruleId}}
+                    </sl-tree-item>
+                {{end}}
+            </sl-tree-item>
+        {{end}}
+    </sl-tree>
+
+    <input class="button-primary float-right" type="submit" value="Filter">
+</form>
+
+<h1>Beagle Indicators</h1>
+<div class="help-info">
+    <p>Results that aim to provide clues at what the Operator may be doing: which Kubernetes objects it handles, what dangerous functions are in the source code, etc. Security-related indicators are marked with <sl-icon name="exclamation-triangle"></sl-icon>.</p>
+</div>
+{{if .FilteredBucketedResults.BeagleIndicators}}
+    {{range $ruleId, $results := .FilteredBucketedResults.BeagleIndicators}}
+    {{ template "SarifResult" (valuesToArray $ruleId $results (index $.Result.Metrics.RuleToLevel $ruleId) $.Result $.FilterResults $.QueriesHelp) }}
+    {{end}}
+{{else}}
+<p class="no-results">No results to show</p>
+{{end}}
+
+<h1>Beagle Path Queries</h1>
+<div class="help-info">
+    <p>These are for a particular type of queries, linking a <i>source</i> (user-manipulated content) to a <i>sink</i> (e.g. arguments to dangerous function). In this case, <i>source</i> are always Kubernetes/OpenShift objects retrieved from the API. Path Queries aim to answer the question "is this vulnerable/actionable?".</p>
+    <p>The <i>sinks</i> for Path Queries are a grouping of some Beagle Indicators. We strive for these queries not to return false positives, they can however return less results than expected (early stage of development). Consider checking manually, in the source code, for high impact indicators (i.e. those that lead to code execution).</p>
+</div>
+{{if .FilteredBucketedResults.BeaglePathQueries}}
+{{range $ruleId, $results := .FilteredBucketedResults.BeaglePathQueries}}
+{{ template "SarifResult" (valuesToArray $ruleId $results (index $.Result.Metrics.RuleToLevel $ruleId) $.Result $.FilterResults $.QueriesHelp) }}
+{{end}}
+{{else}}
+<p class="no-results">No results to show</p>
+{{end}}
+
+<h1>Other (standard library)</h1>
+<div class="help-info">
+    <p>This category aggregate results from CodeQL queries that <b>are not part of Beagle</b>. Those queries are written by the community. <b>There might be false positives in them</b>. Results are displayed to provide more information, take them with a grain of salt. Error impact <sl-icon name="dash-circle"></sl-icon> results are only returned by queries in this category.</p>
+</div>
+{{if .FilteredBucketedResults.Other}}
+{{range $ruleId, $results := .FilteredBucketedResults.Other}}
+{{ template "SarifResult" (valuesToArray $ruleId $results (index $.Result.Metrics.RuleToLevel $ruleId) $.Result $.FilterResults $.QueriesHelp) }}
+{{end}}
+{{else}}
+<p class="no-results">No results to show</p>
+{{end}}
+{{end}}
+
+{{define "custom-script"}}
+<script type="module" defer>
+// Wiring to send the tree-items in the form
+const form = document.getElementById('filters');
+
+function resetAllFieldsInForm(form) {
+    Array.from(form.getElementsByTagName("sl-select")).forEach(selectElem => {
+        let values = Array.from(selectElem.getElementsByTagName("sl-option")).map(opt => opt.value);
+        console.log("before: " + selectElem.value);
+        console.log("after: " + values);
+        selectElem.value = values;
+    });
+    form.submit();
+}
+
+await Promise.all([
+    customElements.whenDefined('sl-tree'),
+]).then(() => {
+    form.addEventListener('formdata', event => {
+        Array.from(form.getElementsByTagName("sl-tree-item"))
+            .filter(item => item.hasAttribute("value") && item.hasAttribute("selected"))
+            .forEach(v => event.formData.append("filter_queries", v.getAttribute("value")));
+    });
+});
+
+await Promise.all([
+    customElements.whenDefined('sl-details'),
+]).then(() => {
+    if (window.location.hash) {
+        // We have to do the %2f -> / because golang doesn't understand fragments and escapes it as a URL
+        let hash = decodeURIComponent(window.location.hash.substring(1));
+        let elem = document.getElementById(hash);
+        elem.scrollIntoView();
+        elem.show();
+    }
+});
+
+await Promise.all([
+    customElements.whenDefined('sl-drawer'),
+    customElements.whenDefined('sl-button'),
+]).then(() => {
+    Array.from(document.getElementsByTagName("input")).filter(e => e.type === "reset").forEach(input => {
+        input.addEventListener("click", evt => {
+            resetAllFieldsInForm(evt.target.form);
+        })
+    })
+
+    const drawerButtonPrefix = "button__"
+
+    Array.from(document.getElementsByTagName("sl-button")).filter(e => e.name && e.name.startsWith(drawerButtonPrefix + "drawer__")).forEach(b => {
+        let drawerId = b.name.substring(drawerButtonPrefix.length);
+        console.log(drawerId);
+        b.addEventListener('click', () => {
+            document.getElementById(drawerId).show()
+        });
+    });
+});
+</script>
+{{end}}

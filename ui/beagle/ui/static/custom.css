@@ -1,0 +1,147 @@
+:root{
+    --info-blue: dodgerblue;
+    --info-blue-background: hsl(183.2 100% 96.3%);
+    --warning-orange: orange;
+    --light-grey-background: #f4f5f6;
+    --grey-border: #d1d1d1;
+    --false-positive-yellow: gold;
+    --danger-red: red;
+    --help-green: hsl(141.1 64.9% 43%);
+    --help-green-background: hsl(144 100% 95.5%);
+    --github-blue: #539bf5;
+    --sl-font-size-medium: 1.6rem;
+}
+
+body {
+    margin: 0;
+}
+
+.navigation {
+    background-color: var(--light-grey-background);
+    border-bottom: 1px solid var(--grey-border);
+}
+
+.header-extra {
+    background-color: var(--light-grey-background);
+    padding-top: 2rem;
+    padding-bottom: 2rem;
+    border-bottom: 1px solid var(--grey-border);
+}
+
+body {
+    padding-bottom: 6em;
+}
+
+h1 {
+    padding-top: 2rem;
+}
+
+sl-details:not(:last-of-type) {
+    padding-bottom: 0.2rem;
+    padding-top: 0.2rem;
+}
+
+sl-icon[name="info-circle"] {
+    color: var(--info-blue);
+}
+
+sl-icon[name="exclamation-triangle"] {
+    color: var(--warning-orange);
+}
+
+sl-icon[name="dash-circle"] {
+    color: var(--danger-red);
+}
+
+sl-icon[name="cone-striped"] {
+    color: var(--warning-orange);
+}
+
+sl-icon[name="question-circle"] {
+    color: var(--help-green);
+}
+
+sl-icon[name="eye"] {
+    color: var(--help-green);
+}
+
+/*sl-icon[name="github"] {*/
+/*    color: var(--github-blue);*/
+/*}*/
+
+sl-tooltip span[slot="content"] {
+    font-size: medium;
+}
+
+/*
+ * Sarif Result text are typically quite long, we need more space
+ */
+.wider {
+    width: 75vw;
+    position: relative;
+    left: calc(-37vw + 50%);
+}
+
+.possible-fp {
+    color: var(--false-positive-yellow);
+}
+
+.rule-info {
+    border-left: 0.3rem solid var(--info-blue);
+    padding-left: 1rem;
+    background-color: var(--info-blue-background);
+    margin-bottom: 1rem;
+    padding-bottom: 1rem;
+}
+
+.rule-info p {
+    margin-bottom: 0;
+}
+
+.no-results {
+    text-align: center;
+    color: dimgrey;
+}
+
+.filter-form {
+    padding-top: 2rem;
+}
+
+sl-details.details-disable-rotation::part(summary-icon) {
+    rotate: none;
+}
+
+.help-info {
+    border-left: 0.3rem solid var(--help-green);
+    padding-left: 1rem;
+    background-color: var(--help-green-background);
+}
+
+.bigger-text p {
+    font-size: medium;
+    line-height: 130%;
+}
+
+.navigation-links {
+    display: inline;
+    padding-left: 6rem;
+}
+
+.navigation-item {
+    display: inline;
+    margin-left: 0.5rem;
+    margin-right: 0.5rem;
+}
+
+sl-drawer {
+    --size: 50vw;
+}
+
+.no-sample-node {
+    background-color: var(--false-positive-yellow);
+    padding: 1rem;
+}
+
+.sample-node-code {
+    padding-left: 2rem;
+}

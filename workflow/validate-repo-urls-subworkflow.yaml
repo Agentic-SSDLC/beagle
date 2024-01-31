@@ -1,0 +1,48 @@
+version: v0.2.0
+input:
+  root: SubRootObject__GithubApiCredentials
+  objects:
+    SubRootObject__GithubApiCredentials:
+      id: SubRootObject__GithubApiCredentials
+      properties:
+        constant: # Don't change this
+          type:
+            type_id: ref
+            id: GithubApiCredentials
+        item:
+          type:
+            type_id: ref
+            id: SubRootObject
+    SubRootObject:
+      id: SubRootObject
+      properties:
+        repo_url:
+          required: true
+          type:
+            type_id: string
+    GithubApiCredentials:
+      id: GithubApiCredentials
+      properties:
+        username:
+          required: true
+          type:
+            type_id: string
+        token:
+          required: true
+          type:
+            type_id: string
+steps:
+  github_repo_checks:
+    plugin:
+      deployment_type: image
+      src: localhost/beagle
+    step: github_repo_checks
+    input:
+      github_token_user: !expr $.input.constant.username
+      github_token_value: !expr $.input.constant.token
+      repo_url: !expr $.input.item.repo_url
+outputs:
+  success:
+    input_repo_url: !expr $.input.item.repo_url
+    normalized_repo_url: !wait-optional $.steps.github_repo_checks.outputs.success
+    error_step: !wait-optional $.steps.github_repo_checks.outputs.error

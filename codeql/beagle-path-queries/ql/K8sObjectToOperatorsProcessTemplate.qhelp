@@ -1,0 +1,27 @@
+<!DOCTYPE qhelp PUBLIC
+  "-//Semmle//qhelp//EN"
+  "qhelp.dtd">
+<qhelp>
+
+<overview>
+<p>
+This query looks for Kubernetes objects that are retrieved from the Kubernetes API by a <code>Get()</code>, whose contents are used as data for a YAML template execution, and then whose template execution result gets created as a Kubernetes object on the API. See query id <code>go/beagle-queries-indicator/template-instantiation</code> for more information on why that is problematic. In a Kubernetes system, user inputs are kubernetes objects (like a Pod or a Custom Resource). Results for this query show the Taint Analysis results, allowing to mark user inputs as tainted and follow them even if they are transformed.
+</p>
+</overview>
+
+<recommendation>
+<p>
+Do not use the flagged functions, construct the required Kubernetes resource from Go structures instead.
+</p>
+</recommendation>
+
+<example>
+<p>Extract for a vulnerable controller, where a <code>Sample</code> Custom Resource is fetched from the Kubernetes API, with its contents ending up as parameters to a template processing function known to be vulnerable to content injection/truncation:</p>
+<sample src="k8sObjectToOperatorsProcessTemplate.go"/>
+</example>
+
+<references>
+<li><a href="https://kubernetes.io/docs/concepts/extend-kubernetes/api-extension/custom-resources/">Custom Resources</a></li>
+<li>See query id <code>go/beagle-queries-indicator/template-instantiation</code> for more information on the possible impact of using the flagged methods.</li>
+</references>
+</qhelp>

@@ -1,0 +1,30 @@
+<!DOCTYPE qhelp PUBLIC
+  "-//Semmle//qhelp//EN"
+  "qhelp.dtd">
+<qhelp>
+
+<overview>
+<p>
+This query answers whether a user input ends up as an argument to a function known to allow Remote Code Execution (RCE). In a Kubernetes system, user inputs are kubernetes objects (like a Pod or a Custom Resource). The functions known to allow RCE include CodeQL's list of known potential RCE-functions, AWS client creation from a configuration file, and Kubernetes client from a configuration file (or raw data).
+</p>
+<p>
+Results for this query show the Taint Analysis results, allowing to mark user inputs as tainted and follow them even if they are transformed.
+</p>
+</overview>
+
+<recommendation>
+<p>
+</p>
+</recommendation>
+
+<example>
+<p>Code extract from a controller that uses a <code>Sample</code> custom resource as an input to a dangerous function:</p>
+<sample src="k8sObjectToCmdSink.go"/>
+</example>
+
+<references>
+<li><a href="https://kubernetes.io/docs/concepts/extend-kubernetes/api-extension/custom-resources/">Custom Resources</a></li>
+<li>See query id <code>go/beagle-queries-indicator/aws-client</code> for how an AWS Client creation from configuration can lead to a RCE.</li>
+<li>See query id <code>go/beagle-queries-indicator/kubernetes-clientcmd</code> for how a Kubernetes Client creation from configuration can lead to a RCE.</li>
+</references>
+</qhelp>

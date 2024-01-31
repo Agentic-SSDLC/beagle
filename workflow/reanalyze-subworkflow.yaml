@@ -1,0 +1,52 @@
+version: v0.2.0
+input:
+  root: AnalyzeInputParams
+  objects:
+    AnalyzeInputParams:
+      id: AnalyzeInputParams
+      properties:
+        base_path:
+          required: true
+          type:
+            type_id: string
+        job_resource_config:
+          required: true
+          type:
+            type_id: ref
+            id: InputPerJobResource
+            namespace: $.steps.analyze.starting.inputs.input
+        queries:
+          required: false
+          type:
+            type_id: string
+        results_filename:
+          required: false
+          type:
+            type_id: string
+steps:
+  analyze:
+    plugin:
+      src: localhost/beagle
+      deployment_type: image
+    step: analyze_step
+    input:
+      base_path: !expr $.input.base_path
+      job_resource_config: !expr $.input.job_resource_config
+      queries: !expr $.input.queries
+      results_filename: !expr $.input.results_filename + ".reanalyze-raw"
+  filter_out_test_files:
+    plugin:
+      src: localhost/beagle
+      deployment_type: image
+    step: filter_out_test_files
+    input:
+      raw_sarif_file: !expr $.steps.analyze.outputs.success.sarif_output_file
+      sarif_output_filename: !expr $.input.results_filename
+      #filter_file: "/filter_test_files.yaml"
+outputs:
+  success:
+    base_path: !expr $.input.base_path
+    analyze: !wait-optional $.steps.analyze.outputs.success.sarif_output_file
+    filter_out_test_files: !wait-optional $.steps.filter_out_test_files.outputs.success.sarif_filtered_file_path
+    error_analyze: !wait-optional $.steps.analyze.outputs.error
+    error_filter_out_test_files: !wait-optional $.steps.filter_out_test_files.outputs.error

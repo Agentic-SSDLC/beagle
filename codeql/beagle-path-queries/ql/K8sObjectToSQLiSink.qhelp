@@ -1,0 +1,26 @@
+<!DOCTYPE qhelp PUBLIC
+  "-//Semmle//qhelp//EN"
+  "qhelp.dtd">
+<qhelp>
+
+<overview>
+<p>
+This query looks for Kubernetes objects that are retrieved from the Kubernetes API by a <code>Get()</code> whose contents are then used as an argument to a function known to be vulnerable to SQL injections. In a Kubernetes system, user inputs are kubernetes objects (like a Pod or a Custom Resource). Results for this query show the Taint Analysis results, allowing to mark user inputs as tainted and follow them even if they are transformed.
+</p>
+</overview>
+
+<recommendation>
+<p>
+Functions known to be vulnerable to SQL injections must be replaced by their secure equivalent. For example by using parametrized queries.
+</p>
+</recommendation>
+
+<example>
+<p>Extract for a vulnerable controller, where a <code>Sample</code> Custom Resource is fetched from the Kubernetes API, with its contents ending up in a function known to be vulnerable to SQL injections:</p>
+<sample src="k8sObjectToSQLiSink.go"/>
+</example>
+
+<references>
+<li><a href="https://kubernetes.io/docs/concepts/extend-kubernetes/api-extension/custom-resources/">Custom Resources</a></li>
+</references>
+</qhelp>

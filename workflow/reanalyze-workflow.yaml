@@ -1,0 +1,63 @@
+version: v0.2.0
+input:
+  root: ForEachMixerAnalysisInput
+  objects:
+    ForEachMixerAnalysisInput:
+      id: ForEachMixerAnalysisInput
+      properties:
+        job_resource_config:
+          required: true
+          type:
+            type_id: ref
+            id: InputPerJobResource
+            namespace: $.steps.compute_parallelism.starting.inputs.input
+        base_path:
+          required: true
+          type:
+            type_id: string
+        queries:
+          required: false
+          type:
+            type_id: string
+        results_filename:
+          required: false
+          type:
+            type_id: string
+steps:
+  compute_parallelism:
+    plugin:
+      deployment_type: image
+      src: localhost/beagle
+    step: compute_parallelism
+    input:
+      job_memory: !expr $.input.job_resource_config.job_memory
+      job_cpu_threads: !expr $.input.job_resource_config.job_cpu_threads
+  query_compiler_step:
+    plugin:
+      src: localhost/beagle
+      deployment_type: image
+    step: query_compiler_step
+    input:
+      queries: !expr $.input.queries
+  foreach_mixer_analysis_step:
+    plugin:
+      src: localhost/beagle
+      deployment_type: image
+    step: foreach_mixer_analysis_step
+    input:
+      base_path: !expr $.input.base_path
+      queries: !expr $.input.queries
+      results_filename: !expr $.input.results_filename
+      job_resource_config: !expr $.input.job_resource_config
+  workflow_loop:
+    kind: foreach
+    items: !expr $.steps.foreach_mixer_analysis_step.outputs.success.items
+    workflow: reanalyze-subworkflow.yaml
+    parallelism: !expr $.steps.compute_parallelism.outputs.success.parallelism
+outputs:
+  success:
+    items: !expr $.steps.workflow_loop.outputs.success
+    parallelism: !expr $.steps.compute_parallelism.outputs.success.parallelism
+###
+# I can't obtain the workflow_loop error due to some deserialization thingy...
+###

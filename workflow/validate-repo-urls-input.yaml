@@ -1,0 +1,16 @@
+###
+# Example input for the workflow: validate-repo-urls-workflow.yaml (validate-repo-urls-subworkflow.yaml)
+#
+# Github API credentials are necessary to avoid hitting the very stringent rate limiter.
+##
+
+github_api_credentials:
+  # Your Github username
+  username: github-username
+  # Your Github personal token, generated https://github.com/settings/tokens?type=beta without giving it any permissions
+  token: github_pat_...
+
+## No deduplication is performed by this workflow, have to be done manually
+repo_urls:
+  - repo_url: https://github.com/3scale/3scale-operator
+  - repo_url: https://github.com/3scale/apicast-operator

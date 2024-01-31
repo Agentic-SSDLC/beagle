@@ -1,0 +1,2 @@
+| main.go:22:2:22:47 | call to Get | Kubernetes Client calls $@ to obtain resource $@ in function $@ | main.go:22:2:22:47 | call to Get | Get() | file://:0:0:0:0 | Pod | Pod | main.go:20:1:25:1 | function declaration | Reconcile() |
+| main.go:35:11:35:91 | call to Get | Kubernetes Client calls $@ to obtain resource $@ in function $@ | main.go:35:11:35:91 | call to Get | Get() | file://:0:0:0:0 | Pod | Pod | main.go:31:1:42:1 | function declaration | main() |

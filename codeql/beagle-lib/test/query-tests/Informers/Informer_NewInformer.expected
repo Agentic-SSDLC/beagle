@@ -1,0 +1,1 @@
+| main.go:27:19:37:2 | call to NewInformer | Informer is created for type $@ with $@ in function $@ | file://:0:0:0:0 | Pod | k8s.io/api/core/v1.Pod | main.go:27:19:37:2 | call to NewInformer | NewInformer | main.go:25:1:69:1 | function declaration | main() |

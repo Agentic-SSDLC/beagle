@@ -1,0 +1,84 @@
+version: v0.2.0
+input:
+  root: string__BuildRpmInputConfig
+  objects:
+
+    string__BuildRpmInputConfig:
+      id: string__BuildRpmInputConfig
+      properties:
+        item:
+          required: true
+          type:
+            type_id: string
+        constant:
+          type:
+            type_id: ref
+            id: BuildRpmInputConfig
+
+    BuildRpmInputConfig:
+      id: BuildRpmInputConfig
+      properties:
+        storage_path:
+          required: true
+          type:
+            type_id: string
+        job_resource_config:
+          required: true
+          type:
+            type_id: ref
+            id: InputPerJobResource
+            namespace: $.steps.build.starting.inputs.input
+        language:
+          required: false
+          type:
+            type_id: string
+        queries:
+          required: true
+          type:
+            type_id: map
+            keys:
+              type_id: string
+            values:
+              type_id: string
+
+steps:
+  build:
+    plugin:
+      src: localhost/beagle
+      deployment_type: image
+    step: build_rpm_step
+    input:
+      rpm: !expr $.input.item
+      storage_path: !expr $.input.constant.storage_path
+      job_resource_config: !expr $.input.constant.job_resource_config
+      language: !expr $.input.constant.language
+
+  analyze:
+    plugin:
+      src: localhost/beagle
+      deployment_type: image
+    step: analyze_step
+    input:
+      base_path: !expr $.steps.build.outputs.success.base_path
+      job_resource_config: !expr $.input.constant.job_resource_config
+      queries: !expr $.input.constant.queries[$.steps.build.outputs.success.language]
+
+  filter_out_test_files:
+    plugin:
+      src: localhost/beagle
+      deployment_type: image
+    step: filter_out_test_files
+    input:
+      raw_sarif_file: !expr $.steps.analyze.outputs.success.sarif_output_file
+      filter_file: "/filter_test_files.yaml"
+      sarif_output_filename: "result.sarif"
+
+outputs:
+  success:
+    repo: !expr $.input.item
+    ok_build: !wait-optional $.steps.build.outputs.success.base_path
+    ok_analyze: !wait-optional $.steps.analyze.outputs.success.sarif_output_file
+    ok_filter_out_test_files: !wait-optional $.steps.filter_out_test_files.outputs.success.sarif_filtered_file_path
+    error_build: !wait-optional $.steps.build.outputs.error
+    error_analyze: !wait-optional $.steps.analyze.outputs.error
+    error_filter_out_test_files: !wait-optional $.steps.filter_out_test_files.outputs.error

@@ -1,0 +1,73 @@
+version: v0.2.0
+input:
+  root: RootObject
+  objects:
+    RootObject:
+      id: RootObject
+      properties:
+        rpms:
+          required: true
+          type:
+            type_id: list
+            items:
+              type_id: string
+        config:
+          required: true
+          type:
+            type_id: ref
+            id: BuildRpmInputConfig
+
+    BuildRpmInputConfig:
+      id: BuildRpmInputConfig
+      properties:
+        job_resource_config:
+          required: true
+          type:
+            type_id: ref
+            id: InputPerJobResource
+            namespace: $.steps.compute_parallelism.starting.inputs.input
+        queries:
+          required: true
+          type:
+            type_id: map
+            keys:
+              type_id: string
+            values:
+              type_id: string
+        storage_path:
+          required: true
+          type:
+            type_id: string
+        language:
+          required: false
+          type:
+            type_id: string
+
+steps:
+  compute_parallelism:
+    plugin:
+      deployment_type: image
+      src: localhost/beagle
+    step: compute_parallelism
+    input:
+      job_memory: !expr $.input.config.job_resource_config.job_memory
+      job_cpu_threads: !expr $.input.config.job_resource_config.job_cpu_threads
+
+  only_srpm:
+    plugin:
+      deployment_type: image
+      src: localhost/beagle
+    step: filter_source_rpm
+    input:
+      rpms: !expr $.input.rpms
+
+  workflow_loop:
+    kind: foreach
+    items: !expr 'bindConstants($.steps.only_srpm.outputs.success.rpms, $.input.config)'
+    workflow: rpm-build-analyze-subworkflow.yaml
+    parallelism: !expr $.steps.compute_parallelism.outputs.success.parallelism
+
+outputs:
+  success:
+    items: !expr $.steps.workflow_loop.outputs.success
+    parallelism: !expr $.steps.compute_parallelism.outputs.success.parallelism

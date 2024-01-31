@@ -1,0 +1,17 @@
+edges
+| main.go:20:14:20:14 | f [postupdate] | main.go:24:8:24:8 | f | provenance |  |
+| main.go:20:22:20:33 | type conversion | main.go:20:14:20:14 | f [postupdate] | provenance | MaD:1779 |
+| main.go:24:8:24:8 | f | main.go:24:8:24:15 | call to Name | provenance | Config |
+| main.go:24:8:24:8 | f | main.go:28:14:28:14 | f | provenance |  |
+| main.go:28:14:28:14 | f | main.go:28:21:28:21 | b | provenance | Config |
+nodes
+| main.go:20:14:20:14 | f [postupdate] | semmle.label | f [postupdate] |
+| main.go:20:22:20:33 | type conversion | semmle.label | type conversion |
+| main.go:24:8:24:8 | f | semmle.label | f |
+| main.go:24:8:24:15 | call to Name | semmle.label | call to Name |
+| main.go:28:14:28:14 | f | semmle.label | f |
+| main.go:28:21:28:21 | b | semmle.label | b |
+subpaths
+#select
+| main.go:24:8:24:15 | call to Name | main.go:20:22:20:33 | type conversion | main.go:24:8:24:15 | call to Name | $@ -> $@ | main.go:20:22:20:33 | type conversion | type conversion | main.go:24:8:24:15 | call to Name | call to Name |
+| main.go:28:21:28:21 | b | main.go:20:22:20:33 | type conversion | main.go:28:21:28:21 | b | $@ -> $@ | main.go:20:22:20:33 | type conversion | type conversion | main.go:28:21:28:21 | b | b |

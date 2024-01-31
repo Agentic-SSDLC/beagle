@@ -1,0 +1,3 @@
+# https://docs.github.com/en/code-security/codeql-cli/using-the-advanced-functionality-of-the-codeql-cli/about-codeql-workspaces
+provide:
+  - "**/qlpack.yml"

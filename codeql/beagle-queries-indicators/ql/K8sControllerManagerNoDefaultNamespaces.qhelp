@@ -1,0 +1,44 @@
+<!DOCTYPE qhelp PUBLIC
+  "-//Semmle//qhelp//EN"
+  "qhelp.dtd">
+<qhelp>
+
+<overview>
+<p>
+Finds <code>manager.New()</code> calls where the <code>manager.Options</code> struct does not set
+<code>cache.Options.DefaultNamespaces</code>. Without this field, all informers created by the
+manager watch every namespace in the cluster. Any user with the <code>edit</code> ClusterRole in
+any namespace can then create large objects to OOM-kill the operator (cache flooding).
+</p>
+<p>
+This rule uses taint tracking to follow <code>manager.Options</code> struct literals to their
+use as the second argument of <code>manager.New()</code>. Both direct calls and the
+<code>ctrl.NewManager()</code> variable alias are matched. It also detects zero-value
+<code>manager.Options</code> declarations (e.g. <code>var opts manager.Options</code>) where no
+struct literal exists and no <code>DefaultNamespaces</code> can be verified.
+</p>
+</overview>
+
+<recommendation>
+<p>
+Set <code>cache.Options.DefaultNamespaces</code> in the <code>manager.Options</code> to restrict
+informers to the namespaces the operator actually needs:
+</p>
+<sample language="go">mgr, err := ctrl.NewManager(cfg, manager.Options{
+    Cache: cache.Options{
+        DefaultNamespaces: map[string]cache.Config{
+            "my-namespace": {},
+        },
+    },
+})</sample>
+</recommendation>
+
+<references>
+<li>
+Red Hat Developers: <a href="https://developers.redhat.com/articles/2026/07/06/5-anti-patterns-cause-kubernetes-operator-vulnerabilities">5 anti-patterns that cause Kubernetes operator vulnerabilities</a>.
+</li>
+<li>
+controller-runtime cache.Options: <a href="https://pkg.go.dev/sigs.k8s.io/controller-runtime/pkg/cache#Options">DefaultNamespaces field</a>.
+</li>
+</references>
+</qhelp>

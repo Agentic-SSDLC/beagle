@@ -1,0 +1,77 @@
+<!DOCTYPE qhelp PUBLIC
+  "-//Semmle//qhelp//EN"
+  "qhelp.dtd">
+<qhelp>
+
+<overview>
+<p>
+Finds <code>client.Get()</code> or <code>client.List()</code> calls on a resource type that is not
+registered in any builder watch (<code>For()</code>, <code>Owns()</code>, <code>Watches()</code>),
+<code>cache.Options.ByObject</code>, or <code>client.Options.Cache.DisableFor</code>. On first
+access, controller-runtime silently creates a cluster-wide informer for this type.
+</p>
+<p>
+This is anti-pattern #3 from the article below, described as the most dangerous because it is
+completely invisible during code review. The informer is created lazily and watches every namespace,
+consuming memory proportional to the total number of objects of that type across the cluster.
+</p>
+<p>
+The rule correctly handles <code>List()</code> calls with list types (e.g. <code>PodList</code>):
+controller-runtime shares the informer between a type and its list counterpart, so
+<code>List(ctx, &amp;PodList{})</code> reuses the informer registered by <code>For(&amp;Pod{})</code>.
+Only calls through cache-backed clients (<code>client.Client</code>) are flagged; calls through
+a bare <code>client.Reader</code> (e.g. from <code>mgr.GetAPIReader()</code>) go directly to the
+API server and are excluded.
+</p>
+<p>
+<b>Design note — global scope:</b> The check for watched types is global across the entire
+program, not scoped per-controller.  This is intentional: controller-runtime shares the cache
+across all controllers under the same manager.  If controller A calls <code>For(&amp;Pod{})</code>
+and controller B calls <code>Get(&amp;Pod{})</code>, controller B reuses controller A's informer
+via the shared cache — no invisible informer is created.  Since nearly all operators use a
+single manager, the global check correctly models this behavior.  The only scenario where this
+could produce a false negative is the rare pattern of multiple managers in the same binary.
+</p>
+<p>
+<b>Known limitations:</b>
+</p>
+<ul>
+<li>
+Custom wrappers around <code>client.New()</code> that are not recognized by the dataflow
+tracking may still produce false positives.  Direct calls to <code>client.New()</code> and
+<code>client.NewWithWatch()</code> are tracked and suppressed automatically.
+</li>
+</ul>
+</overview>
+
+<recommendation>
+<p>
+For types the operator reads occasionally (e.g. CA bundles, config), add them to
+<code>DisableFor</code> to force direct API server reads. For types that need real-time events,
+register them explicitly via <code>ByObject</code> with a label selector. During development,
+enable <code>ReaderFailOnMissingInformer: true</code> to surface phantom watches:
+</p>
+<sample language="go">mgr, err := ctrl.NewManager(cfg, manager.Options{
+    Cache: cache.Options{
+        ReaderFailOnMissingInformer: true,
+    },
+    Client: client.Options{
+        Cache: &amp;client.CacheOptions{
+            DisableFor: []client.Object{
+                &amp;corev1.ConfigMap{},
+                &amp;corev1.Secret{},
+            },
+        },
+    },
+})</sample>
+</recommendation>
+
+<references>
+<li>
+Red Hat Developers: <a href="https://developers.redhat.com/articles/2026/07/06/5-anti-patterns-cause-kubernetes-operator-vulnerabilities">5 anti-patterns that cause Kubernetes operator vulnerabilities</a>.
+</li>
+<li>
+controller-runtime cache.Options: <a href="https://pkg.go.dev/sigs.k8s.io/controller-runtime/pkg/cache#Options">ReaderFailOnMissingInformer field</a>.
+</li>
+</references>
+</qhelp>

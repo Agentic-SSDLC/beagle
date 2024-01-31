@@ -1,0 +1,20 @@
+extensions:
+  - addsTo:
+      pack: codeql/go-all
+      extensible: sourceModel
+    data:
+      # string package, string type, boolean subtypes, string name, string signature, string ext, string output, string kind, string provenance
+      - ["sigs.k8s.io/controller-runtime/pkg/client", "Client", True, "Get", "", "", "Argument[2]", "remote-kube-api", "manual"]
+      - ["sigs.k8s.io/controller-runtime/pkg/client", "Client", True, "List", "", "", "Argument[1]", "remote-kube-api", "manual"]
+  - addsTo:
+      pack: codeql/go-all
+      extensible: sinkModel
+    data:
+      # string package, string type, boolean subtypes, string name, string signature, string ext, string input, string kind, string provenance
+      - ["sigs.k8s.io/controller-runtime/pkg/client", "Client", True, "Get", "", "", "Argument[1]", "remote-kube-api", "manual"]
+      - ["sigs.k8s.io/controller-runtime/pkg/client", "Client", True, "List", "", "", "Argument[1]", "remote-kube-api", "manual"]
+      - ["sigs.k8s.io/controller-runtime/pkg/client", "Client", True, "Patch", "", "", "Argument[1]", "remote-kube-api", "manual"]
+      - ["sigs.k8s.io/controller-runtime/pkg/client", "Client", True, "Create", "", "", "Argument[1]", "remote-kube-api", "manual"]
+      - ["sigs.k8s.io/controller-runtime/pkg/client", "Client", True, "Update", "", "", "Argument[1]", "remote-kube-api", "manual"]
+      - ["sigs.k8s.io/controller-runtime/pkg/client", "Client", True, "Delete", "", "", "Argument[1]", "remote-kube-api", "manual"]
+      - ["sigs.k8s.io/controller-runtime/pkg/client", "Client", True, "DeleteAllOf", "", "", "Argument[1]", "remote-kube-api", "manual"]

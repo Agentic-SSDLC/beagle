@@ -1,0 +1,36 @@
+# https://pkg.go.dev/github.com/openshift/library-go/pkg/operator/resource/resourceread
+extensions:
+  - addsTo:
+      pack: codeql/go-all
+      extensible: summaryModel
+    data:
+      # string package, string type, boolean subtypes, string name, string signature, string ext, string input, string output, string kind, string provenance
+      - ["github.com/openshift/library-go/pkg/operator/resource/resourceread", "", False, "ReadCSIDriverV1Beta1OrDie", "", "", "Argument[0]", "ReturnValue[0]", "taint", "manual"]
+      - ["github.com/openshift/library-go/pkg/operator/resource/resourceread", "", False, "ReadCSIDriverV1OrDie", "", "", "Argument[0]", "ReturnValue[0]", "taint", "manual"]
+      - ["github.com/openshift/library-go/pkg/operator/resource/resourceread", "", False, "ReadClusterRoleBindingV1OrDie", "", "", "Argument[0]", "ReturnValue[0]", "taint", "manual"]
+      - ["github.com/openshift/library-go/pkg/operator/resource/resourceread", "", False, "ReadClusterRoleV1OrDie", "", "", "Argument[0]", "ReturnValue[0]", "taint", "manual"]
+      - ["github.com/openshift/library-go/pkg/operator/resource/resourceread", "", False, "ReadConfigMapV1OrDie", "", "", "Argument[0]", "ReturnValue[0]", "taint", "manual"]
+      - ["github.com/openshift/library-go/pkg/operator/resource/resourceread", "", False, "ReadCredentialRequestsOrDie", "", "", "Argument[0]", "ReturnValue[0]", "taint", "manual"]
+      - ["github.com/openshift/library-go/pkg/operator/resource/resourceread", "", False, "ReadCustomResourceDefinitionV1Beta1OrDie", "", "", "Argument[0]", "ReturnValue[0]", "taint", "manual"]
+      - ["github.com/openshift/library-go/pkg/operator/resource/resourceread", "", False, "ReadCustomResourceDefinitionV1OrDie", "", "", "Argument[0]", "ReturnValue[0]", "taint", "manual"]
+      - ["github.com/openshift/library-go/pkg/operator/resource/resourceread", "", False, "ReadDaemonSetV1OrDie", "", "", "Argument[0]", "ReturnValue[0]", "taint", "manual"]
+      - ["github.com/openshift/library-go/pkg/operator/resource/resourceread", "", False, "ReadDeploymentV1OrDie", "", "", "Argument[0]", "ReturnValue[0]", "taint", "manual"]
+      - ["github.com/openshift/library-go/pkg/operator/resource/resourceread", "", False, "ReadGenericWithUnstructured", "", "", "Argument[0]", "ReturnValue[0]", "taint", "manual"]
+      - ["github.com/openshift/library-go/pkg/operator/resource/resourceread", "", False, "ReadGenericWithUnstructuredOrDie", "", "", "Argument[0]", "ReturnValue[0]", "taint", "manual"]
+      - ["github.com/openshift/library-go/pkg/operator/resource/resourceread", "", False, "ReadImageStreamV1OrDie", "", "", "Argument[0]", "ReturnValue[0]", "taint", "manual"]
+      - ["github.com/openshift/library-go/pkg/operator/resource/resourceread", "", False, "ReadMutatingWebhookConfigurationV1OrDie", "", "", "Argument[0]", "ReturnValue[0]", "taint", "manual"]
+      - ["github.com/openshift/library-go/pkg/operator/resource/resourceread", "", False, "ReadNamespaceV1OrDie", "", "", "Argument[0]", "ReturnValue[0]", "taint", "manual"]
+      - ["github.com/openshift/library-go/pkg/operator/resource/resourceread", "", False, "ReadPodDisruptionBudgetV1OrDie", "", "", "Argument[0]", "ReturnValue[0]", "taint", "manual"]
+      - ["github.com/openshift/library-go/pkg/operator/resource/resourceread", "", False, "ReadPodV1", "", "", "Argument[0]", "ReturnValue[0]", "taint", "manual"]
+      - ["github.com/openshift/library-go/pkg/operator/resource/resourceread", "", False, "ReadPodV1OrDie", "", "", "Argument[0]", "ReturnValue[0]", "taint", "manual"]
+      - ["github.com/openshift/library-go/pkg/operator/resource/resourceread", "", False, "ReadRoleBindingV1OrDie", "", "", "Argument[0]", "ReturnValue[0]", "taint", "manual"]
+      - ["github.com/openshift/library-go/pkg/operator/resource/resourceread", "", False, "ReadRoleV1OrDie", "", "", "Argument[0]", "ReturnValue[0]", "taint", "manual"]
+      - ["github.com/openshift/library-go/pkg/operator/resource/resourceread", "", False, "ReadRouteV1OrDie", "", "", "Argument[0]", "ReturnValue[0]", "taint", "manual"]
+      - ["github.com/openshift/library-go/pkg/operator/resource/resourceread", "", False, "ReadSecretV1OrDie", "", "", "Argument[0]", "ReturnValue[0]", "taint", "manual"]
+      - ["github.com/openshift/library-go/pkg/operator/resource/resourceread", "", False, "ReadServiceAccountV1OrDie", "", "", "Argument[0]", "ReturnValue[0]", "taint", "manual"]
+      - ["github.com/openshift/library-go/pkg/operator/resource/resourceread", "", False, "ReadServiceV1OrDie", "", "", "Argument[0]", "ReturnValue[0]", "taint", "manual"]
+      - ["github.com/openshift/library-go/pkg/operator/resource/resourceread", "", False, "ReadStorageClassV1OrDie", "", "", "Argument[0]", "ReturnValue[0]", "taint", "manual"]
+      - ["github.com/openshift/library-go/pkg/operator/resource/resourceread", "", False, "ReadStorageVersionMigrationV1Alpha1OrDie", "", "", "Argument[0]", "ReturnValue[0]", "taint", "manual"]
+      - ["github.com/openshift/library-go/pkg/operator/resource/resourceread", "", False, "ReadUnstructuredOrDie", "", "", "Argument[0]", "ReturnValue[0]", "taint", "manual"]
+      - ["github.com/openshift/library-go/pkg/operator/resource/resourceread", "", False, "ReadValidatingWebhookConfigurationV1OrDie", "", "", "Argument[0]", "ReturnValue[0]", "taint", "manual"]
+      - ["github.com/openshift/library-go/pkg/operator/resource/resourceread", "", False, "WritePodV1OrDie", "", "", "Argument[0]", "ReturnValue[0]", "taint", "manual"]

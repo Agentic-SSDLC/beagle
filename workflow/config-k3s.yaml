@@ -1,0 +1,71 @@
+## Create a namespace:
+# oc create namespace beagle-test
+#
+## Setup a PVC (longhorn)
+# See k3s-longhorn-pvc.yaml
+#
+
+deployers:
+  image:
+    deployer_name: kubernetes
+    connection:
+      host: https://10.0.109.101:6443
+      # oc -n kube-system get cm kube-root-ca.crt -o jsonpath='{.data.ca\.crt}'
+      cacert: |
+        -----BEGIN CERTIFICATE-----
+        MIIBdzCCAR2gAwIBAgIBADAKBggqhkjOPQQDAjAjMSEwHwYDVQQDDBhrM3Mtc2Vy
+        dmVyLWNhQDE3MjcxNzMxOTkwHhcNMjQwOTI0MTAxOTU5WhcNMzQwOTIyMTAxOTU5
+        WjAjMSEwHwYDVQQDDBhrM3Mtc2VydmVyLWNhQDE3MjcxNzMxOTkwWTATBgcqhkjO
+        PQIBBggqhkjOPQMBBwNCAASsCQSSm2Bxc3xQ6iUXDq1bNZ544Gp4JkCLH7taOSTX
+        OENlbxy4ZIoL5NB3EZhdtjw2X6JO80XKV+Lzp4kHtFFmo0IwQDAOBgNVHQ8BAf8E
+        BAMCAqQwDwYDVR0TAQH/BAUwAwEB/zAdBgNVHQ4EFgQUDH7n7C5loP7K/AnotEIW
+        hAhywl0wCgYIKoZIzj0EAwIDSAAwRQIgWtHlNaaRv1bexNV4vfkZnKPg+IGkwR3S
+        GXOngOD7+YkCIQDX+A5m/4gRc37Mgmal/gfgo+R/WAmk4IhpPhda+diT1w==
+        -----END CERTIFICATE-----
+      ## Setup (we can definitely restrict perms better)
+      # oc create serviceaccount admin
+      # oc create rolebinding admin --clusterrole=cluster-admin --serviceaccount=beagle-test:admin
+      # oc create token admin --duration=99999h
+      bearerToken: eyJhbGciOiJSUzI1NiIsImtpZCI6IjZKM0FJUEJQcUFGYkZDQjVMemhqdVNoa1VqRTZnTW9jY240T3gyU0oxNXMifQ.eyJhdWQiOlsiaHR0cHM6Ly9rdWJlcm5ldGVzLmRlZmF1bHQuc3ZjLmNsdXN0ZXIubG9jYWwiLCJrM3MiXSwiZXhwIjoyMDg5NzAxMDI4LCJpYXQiOjE3Mjk3MDQ2MjgsImlzcyI6Imh0dHBzOi8va3ViZXJuZXRlcy5kZWZhdWx0LnN2Yy5jbHVzdGVyLmxvY2FsIiwianRpIjoiNzgxNjgyYjMtZDgxMi00ZDcwLWFmNzgtYmQwZTc4YmZiYzExIiwia3ViZXJuZXRlcy5pbyI6eyJuYW1lc3BhY2UiOiJiZWFnbGUtdGVzdCIsInNlcnZpY2VhY2NvdW50Ijp7Im5hbWUiOiJhZG1pbiIsInVpZCI6IjVlNzc2ODUxLTNkNTgtNDllZi05YjZmLWVkMTJlMmQ4MmM5YSJ9fSwibmJmIjoxNzI5NzA0NjI4LCJzdWIiOiJzeXN0ZW06c2VydmljZWFjY291bnQ6YmVhZ2xlLXRlc3Q6YWRtaW4ifQ.StVYYPu3paw4GfvR7zcyWUW7OmKPUGka-RUIr-n3vclpfY6dw3FobjKGHpeo-Abxx2X1jgpbt1-e4nV824-FIwpnCG27SMzZKPpV-n_AKYUGT0Xw-74Prd1RKVkDcGT3e9wVhfEr4MWBOo4QJ3tFcIiG1JsB0_DmSTbwO4Q8uNY6he7cnOaD6-VySKlC577q5OvCWOAzcQdF1f8oSkYL84sLKxiOb8kTyLOO_NUq4irIRtKcQR8slYQLdIjPFMcISvKoOPUmrjJ0LQicuKnfdR_WYWePBZQeeDyPjrv0kAzeZBNpYauU7nLUVCUiqh-oVGKvFbKdD3hut3y4b4yEYA
+    pod:
+      metadata:
+        namespace: beagle-test
+        generateName: beagle-test-
+        labels:
+          app: beagle-test
+        annotations:
+          app: beagle-test
+      spec:
+        ## Useful if hostPath is selected
+        #nodeSelector:
+        #  kubernetes.io/hostname: tguittet-rh-ctf-2024-2
+        pluginContainer:
+          name: beagle-plugin
+          volumeMounts:
+            - name: beagle-volume
+              mountPath: /output
+              readOnly: false
+              subPath: output/
+            - name: beagle-volume
+              mountPath: /root/.codeql
+              readOnly: false
+              subPath: codeql-queries-cache
+            - name: beagle-volume
+              mountPath: /root/go/pkg/mod
+              readOnly: false
+              subPath: go-modules
+        volumes:
+          - name: beagle-volume
+            persistentVolumeClaim:
+              readOnly: false
+              claimName: beagle-volume-big
+          ## Choose a hostPath instead
+          #- name: beagle-volume
+          #  hostPath:
+          #    path: /testing
+          #    type: Directory
+log:
+  level: debug
+logged_outputs:
+  error:
+    level: debug

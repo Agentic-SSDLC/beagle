@@ -1,0 +1,41 @@
+##
+# Workflow for the github_repo_checks step.
+#
+# This step does the following:
+# 1. Normalizes the URL
+# 2. Checks the Github repository is not archived (using the API)
+# 3. Checks the Github repository uses the "Go" language (using the API)
+#
+# To use the API without hitting the rate limiter, one needs to create a personal Github token.
+#
+# This workflow does not dedup the list of URLs at any point.
+##
+version: v0.2.0
+input:
+  root: RootObject
+  objects:
+    RootObject:
+      id: RootObject
+      properties:
+        repo_urls:
+          type:
+            type_id: list
+            items:
+              id: SubRootObject
+              type_id: ref
+              namespace: $.steps.foreach_loop.execute.inputs.items
+        github_api_credentials:
+          type:
+            type_id: ref
+            id: GithubApiCredentials
+            namespace: $.steps.foreach_loop.execute.inputs.items
+steps:
+  foreach_loop:
+    kind: foreach
+    # This is the most complex bit about this workflow (also explain the heavy schema definition in the sub-workflow)
+    items: !expr 'bindConstants($.input.repo_urls, $.input.github_api_credentials)'
+    workflow: validate-repo-urls-subworkflow.yaml
+    parallelism: 40
+outputs:
+  success:
+    items: !expr $.steps.foreach_loop.outputs.success

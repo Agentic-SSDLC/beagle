@@ -1,0 +1,21 @@
+# https://pkg.go.dev/k8s.io/client-go/tools/clientcmd
+extensions:
+  - addsTo:
+      pack: codeql/go-all
+      extensible: sinkModel
+    data:
+      # string package, string type, boolean subtypes, string name, string signature, string ext, string input, string kind, string provenance
+      - ["k8s.io/client-go/tools/clientcmd", "", False, "NewClientConfigFromBytes", "", "", "Argument", "kubernetes-clientcmd", "manual"]
+      - ["k8s.io/client-go/tools/clientcmd", "", False, "NewDefaultClientConfig", "", "", "Argument[0]", "kubernetes-clientcmd", "manual"]
+      - ["k8s.io/client-go/tools/clientcmd", "", False, "NewInteractiveClientConfig", "", "", "Argument[0]", "kubernetes-clientcmd", "manual"]
+      - ["k8s.io/client-go/tools/clientcmd", "", False, "NewInteractiveDeferredLoadingClientConfig", "", "", "Argument[0]", "kubernetes-clientcmd", "manual"]
+      - ["k8s.io/client-go/tools/clientcmd", "", False, "NewNonInteractiveClientConfig", "", "", "Argument[0]", "kubernetes-clientcmd", "manual"]
+      - ["k8s.io/client-go/tools/clientcmd", "", False, "NewNonInteractiveDeferredLoadingClientConfig", "", "", "Argument[0]", "kubernetes-clientcmd", "manual"]
+      - ["k8s.io/client-go/tools/clientcmd", "", False, "Load", "", "", "Argument", "kubernetes-clientcmd", "manual"]
+      - ["k8s.io/client-go/tools/clientcmd", "", False, "LoadFromFile", "", "", "Argument", "kubernetes-clientcmd", "manual"]
+  # - addsTo:
+  #     pack: codeql/go-all
+  #     extensible: summaryModel
+  #   data:
+  #     # string package, string type, boolean subtypes, string name, string signature, string ext, string input, string output, string kind, string provenance
+  #     - ["k8s.io/client-go/tools/clientcmd", "ClientConfig", True, "NewClientConfigFromBytes", "", "", "Argument[1..2]", "ReturnValue[0]", "taint", "manual"]

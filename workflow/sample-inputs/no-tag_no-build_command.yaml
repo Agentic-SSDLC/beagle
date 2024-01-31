@@ -1,0 +1,2 @@
+repo_url: https://github.com/openshift/cluster-capi-operator
+storage_path: ./output

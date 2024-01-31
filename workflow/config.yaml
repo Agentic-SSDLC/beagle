@@ -1,0 +1,16 @@
+deployers:
+  image: 
+    deployer_name: podman
+    deployment:
+      imagePullPolicy: Never
+      host:
+        Binds:
+          - ./output:/output:z
+          - ./codeql-queries-cache:/root/.codeql:z
+          - ../codeql:/beagle-codeql-packs:z
+          - ./go-modules:/root/go/pkg/mod:z
+log:
+  level: debug
+logged_outputs:
+  error:
+    level: debug

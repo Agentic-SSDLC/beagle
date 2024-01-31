@@ -1,0 +1,73 @@
+{{template "base.html" .}}
+
+{{define "title"}}Beagle - Offerings{{end}}
+
+{{define "pre-section"}}
+<header class="header header-extra">
+    <section class="container">
+        <div class="row">
+            <div class="column column-60">
+                <h1>Metrics</h1>
+                <dl>
+                    <dt>Number of Offerings per Source (with duplicates)
+                        <dl>
+                            {{range $from, $count := $.OfferingSourcesWithDuplicates}}
+                            <dt>{{$from}}: {{$count}}</dt>
+                            {{end}}
+                        </dl>
+                    </dt>
+                    <dt>Number of Active Offerings (without duplicates): {{len $.Offerings}}</dt>
+                    <dt>Number of Repositories Linked to an Active Offering: {{$.NumberOfRepositoriesCovered}}</dt>
+                </dl>
+            </div>
+        </div>
+    </section>
+</header>
+{{end}}
+
+{{define "section"}}
+    <h1>Offerings</h1>
+    <div class="help-info">
+        <p>Only "active" offerings are considered.</p>
+    </div>
+{{if .Offerings}}
+{{range $offeringName := $.SortedOfferingNames}}
+    {{$offering := index $.Offerings $offeringName}}
+    <sl-details id="{{ $offering.GeneratedId }}">
+    <div slot="summary">
+        <b>{{$offering.Name}}</b>
+    </div>
+    <div>
+        <span>Operator Repositories</span>
+        <ul>
+        {{range $notUsed, $br := (index $.OfferingsToBeagleResults $offering.GeneratedId)}}
+            <li><a href="/result/{{ $br.Metadata.PrettyName }}">{{displayName $br.Metadata}}</a>&nbsp;&nbsp;&nbsp;&nbsp;
+                {{if gt (index .Metrics.QueryResultsSeverity "error") 0}} <sl-icon name="dash-circle"></sl-icon> {{index .Metrics.QueryResultsSeverity "error"}} &nbsp; {{end}}
+                {{if gt (index $br.Metrics.QueryResultsSeverity "warning") 0}} <sl-icon name="exclamation-triangle"></sl-icon> {{index $br.Metrics.QueryResultsSeverity "warning"}} &nbsp; {{end}}
+                {{if gt (index .Metrics.QueryResultsSeverity "info") 0}} <sl-icon name="info-circle"></sl-icon> {{index .Metrics.QueryResultsSeverity "info"}} &nbsp; {{end}}
+                {{if gt (index .Metrics.QueryResultsSeverity "recommendation") 0}} <sl-icon name="eye"></sl-icon> {{index .Metrics.QueryResultsSeverity "recommendation"}} {{end}}</li>
+        {{end}}
+        </ul>
+    </div>
+    </sl-details>
+{{end}}
+{{else}}
+    <p>No offerings in the database.</p>
+{{end}}
+{{end}}
+
+{{define "custom-script"}}
+<script type="module" defer>
+    await Promise.all([
+        customElements.whenDefined('sl-details'),
+    ]).then(() => {
+        if (window.location.hash) {
+            debugger;
+            let hash = decodeURIComponent(window.location.hash.substring(1));
+            let elem = document.getElementById(hash);
+            elem.scrollIntoView();
+            elem.show();
+        }
+    });
+</script>
+{{end}}

@@ -1,0 +1,16 @@
+# https://pkg.go.dev/k8s.io/client-go/cache#Store
+extensions:
+  - addsTo:
+      pack: codeql/go-all
+      extensible: sourceModel
+    data:
+      # string package, string type, boolean subtypes, string name, string signature, string ext, string output, string kind, string provenance
+      - ["k8s.io/client-go/tools/cache", "Store", True, "Get", "", "", "ReturnValue[0]", "cache-kube-rest-client", "manual"]
+      - ["k8s.io/client-go/tools/cache", "Store", True, "GetByKey", "", "", "ReturnValue[0]", "cache-kube-rest-client", "manual"]
+  - addsTo:
+      pack: codeql/go-all
+      extensible: summaryModel
+    data:
+      # string package, string type, boolean subtypes, string name, string signature, string ext, string input, string output, string kind, string provenance
+      - ["k8s.io/client-go/tools/cache", "Store", True, "Get", "", "", "Argument[0]", "ReturnValue[0]", "taint", "manual"]
+      - ["k8s.io/client-go/tools/cache", "Store", True, "GetByKey", "", "", "Argument[0]", "ReturnValue[0]", "taint", "manual"]

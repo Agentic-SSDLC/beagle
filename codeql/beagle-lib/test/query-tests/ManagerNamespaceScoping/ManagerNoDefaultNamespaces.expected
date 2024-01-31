@@ -1,0 +1,5 @@
+| main.go:26:12:26:61 | call to NewManager | Manager created without cache.DefaultNamespaces in $@, all informers watch every namespace | main.go:25:1:31:1 | function declaration | setupNoScoping() |
+| main.go:35:12:39:3 | call to NewManager | Manager created without cache.DefaultNamespaces in $@, all informers watch every namespace | main.go:34:1:43:1 | function declaration | setupCacheNoDefaultNS() |
+| main.go:84:12:84:51 | call to NewManager | Manager created without cache.DefaultNamespaces in $@, all informers watch every namespace | main.go:78:1:88:1 | function declaration | setupDynamicScoping() |
+| main.go:94:12:94:51 | call to NewManager | Manager created without cache.DefaultNamespaces in $@, all informers watch every namespace | main.go:92:1:98:1 | function declaration | setupZeroValueOptions() |
+| main.go:107:12:107:48 | call to NewManager | Manager created without cache.DefaultNamespaces in $@, all informers watch every namespace | main.go:101:1:111:1 | function declaration | setupUnscopedViaVariable() |

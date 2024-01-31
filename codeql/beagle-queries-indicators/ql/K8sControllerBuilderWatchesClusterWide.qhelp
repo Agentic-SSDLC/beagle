@@ -1,0 +1,49 @@
+<!DOCTYPE qhelp PUBLIC
+  "-//Semmle//qhelp//EN"
+  "qhelp.dtd">
+<qhelp>
+
+<overview>
+<p>
+Finds <code>For()</code>, <code>Owns()</code>, <code>Watches()</code>, and
+<code>WatchesMetadata()</code> calls on a controller builder whose associated manager was created
+without <code>cache.Options.DefaultNamespaces</code>. Each such call creates an informer that
+watches every namespace in the cluster, making the operator vulnerable to cache flooding via
+OOM attacks.
+</p>
+<p>
+This rule uses taint tracking to connect unscoped <code>manager.Options</code> through
+<code>manager.New()</code>, <code>builder.ControllerManagedBy()</code>, and the builder method
+chain to each watch operation. It also detects watches connected to managers whose options
+have no struct literal origin (zero-value declarations). Webhook builder watches are excluded
+since they do not create informers.
+</p>
+</overview>
+
+<recommendation>
+<p>
+Set <code>cache.Options.DefaultNamespaces</code> on the manager to restrict all downstream
+informers to the required namespaces:
+</p>
+<sample language="go">mgr, err := ctrl.NewManager(cfg, manager.Options{
+    Cache: cache.Options{
+        DefaultNamespaces: map[string]cache.Config{
+            "my-namespace": {},
+        },
+    },
+})
+ctrl.NewControllerManagedBy(mgr).
+    For(&amp;v1.Pod{}).
+    Owns(&amp;v1.ConfigMap{}).
+    Complete(reconciler)</sample>
+</recommendation>
+
+<references>
+<li>
+Red Hat Developers: <a href="https://developers.redhat.com/articles/2026/07/06/5-anti-patterns-cause-kubernetes-operator-vulnerabilities">5 anti-patterns that cause Kubernetes operator vulnerabilities</a>.
+</li>
+<li>
+controller-runtime cache.Options: <a href="https://pkg.go.dev/sigs.k8s.io/controller-runtime/pkg/cache#Options">DefaultNamespaces field</a>.
+</li>
+</references>
+</qhelp>

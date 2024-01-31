@@ -1,0 +1,5 @@
+repo_url: https://github.com/embercsi/ember-csi-operator
+storage_path: ./output
+build_trace_commands:
+  - go mod tidy
+  - go build -o build/ember-csi-operator cmd/manager/main.go

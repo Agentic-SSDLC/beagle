@@ -1,0 +1,12 @@
+storage_path: ./output
+
+repo_urls:
+  - https://github.com/3scale/apicast-operator
+  - https://github.com/kiegroup/kogito-operator
+
+job_resource_config:
+  job_memory: 4GB
+  job_cpu_threads: 2
+
+## For the k3s workflow
+# number_k3s_nodes: 1

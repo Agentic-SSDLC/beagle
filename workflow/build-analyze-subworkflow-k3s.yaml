@@ -1,0 +1,74 @@
+version: v0.2.0
+input:
+  root: BuildInputParams
+  objects:
+    BuildInputParams:
+      id: BuildInputParams
+      properties:
+        job_resource_config:
+          required: true
+          type:
+            type_id: ref
+            id: InputPerJobResource
+            namespace: $.steps.compute_parallelism.starting.inputs.input
+        repo_url:
+          required: true
+          type:
+            type_id: string
+        storage_path:
+          required: true
+          type:
+            type_id: string
+        tag:
+          required: false
+          type:
+            type_id: string
+        build_command:
+          required: false
+          type:
+            type_id: string
+        build_trace_commands:
+          required: false
+          type:
+            type_id: list
+            items:
+              type_id: string
+steps:
+  build:
+    plugin:
+      src: quay.io/rh_ctf_2023/rh_ctf:beagle-test
+      deployment_type: image
+    step: build_step
+    input:
+      repo_url: !expr $.input.repo_url
+      storage_path: !expr $.input.storage_path
+      job_resource_config: !expr $.input.job_resource_config
+#      tag: !expr $.input.tag
+#      build_command: !expr $.input.build_command
+#      build_trace_commands: !expr $.input.build_trace_commands
+  analyze:
+    plugin:
+      src: quay.io/rh_ctf_2023/rh_ctf:beagle-test
+      deployment_type: image
+    step: analyze_step
+    input:
+      base_path: !expr $.steps.build.outputs.success.base_path
+      job_resource_config: !expr $.input.job_resource_config
+  filter_out_test_files:
+    plugin:
+      src: quay.io/rh_ctf_2023/rh_ctf:beagle-test
+      deployment_type: image
+    step: filter_out_test_files
+    input:
+      raw_sarif_file: !expr $.steps.analyze.outputs.success.sarif_output_file
+#      filter_file: "/filter_test_files.yaml"
+#      sarif_output_filename: "result.sarif"
+outputs:
+  success:
+    repo: !expr $.input.repo_url
+    ok_build: !wait-optional $.steps.build.outputs.success.base_path
+    ok_analyze: !wait-optional $.steps.analyze.outputs.success.sarif_output_file
+    ok_filter_out_test_files: !wait-optional $.steps.filter_out_test_files.outputs.success.sarif_filtered_file_path
+    error_build: !wait-optional $.steps.build.outputs.error
+    error_analyze: !wait-optional $.steps.analyze.outputs.error
+    error_filter_out_test_files: !wait-optional $.steps.filter_out_test_files.outputs.error

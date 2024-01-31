@@ -1,0 +1,14 @@
+base_path: ./output
+
+## All queries
+queries: "redhat/beagle-queries-indicators redhat/beagle-path-queries codeql/go-queries:codeql-suites/go-security-and-quality.qls codeql/go-queries:codeql-suites/go-security-experimental.qls codeql/go-queries:codeql-suites/go-security-extended.qls"
+
+## Example for one query
+#queries: "redhat/beagle-path-queries:ql/K8sObjectToPodDefinition.ql"
+
+## Optional, defaults to "result.sarif", useful for "reanalyze then merge results"
+results_filename: "result-new.sarif"
+
+job_resource_config:
+  job_memory: 4GB
+  job_cpu_threads: 2

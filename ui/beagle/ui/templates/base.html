@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="/static/milligram.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.14.0/cdn/themes/light.css"/>
+    <script type="module"
+            src="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.14.0/cdn/shoelace-autoloader.js"></script>
+    <link rel="stylesheet" href="/static/custom.css">
+    <script src="https://cdn.jsdelivr.net/npm/shepherd.js@10.0.1/dist/js/shepherd.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/shepherd.js@10.0.1/dist/css/shepherd.css"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{block "title" .}}{{end}}</title>
+    {{block "custom-script" .}}{{end}}
+</head>
+<body>
+<main class="wrapper">
+    <nav class="navigation">
+        <section class="container" style="height: 4em;">
+            <sl-avatar image="/static/logo.jpg"></sl-avatar>
+            <a class="navigation-title" href="/index.html" style="font-size: xx-large">Beagle</a>
+            <ul class="navigation-links">
+                <li class="navigation-item"><a href="/index.html">All</a></li>
+                <li class="navigation-item"><a href="/index.html?only=operator">Operators</a></li>
+                <li class="navigation-item"><a href="/index.html?only=rpm">RPMs</a></li>
+                <li class="navigation-item"><a href="/offerings">Offerings</a></li>
+            </ul>
+            <a class="float-right" href="https://github.com/RedHatProductSecurity/beagle" target="_blank" rel="noopener" style="font-size: 2em;padding-top: 1rem;">
+                <sl-icon name="github" size=""></sl-icon>
+            </a>
+        </section>
+    </nav>
+    {{block "pre-section" .}}{{end}}
+    <section class="container main-section">
+        {{block "section" .}}{{end}}
+    </section>
+</main>
+</body>
+</html>

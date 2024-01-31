@@ -1,0 +1,1 @@
+| main.go:48:12:55:3 | call to AddEventHandler | Informer is created with type $@ (observes changes for $@) with $@ in function $@ | file://:0:0:0:0 | ConfigMapInformer | k8s.io/client-go/informers/core/v1.ConfigMapInformer | v1.ConfigMap | v1.ConfigMap | main.go:48:12:55:3 | call to AddEventHandler | AddEventHandler | main.go:25:1:69:1 | function declaration | main() |

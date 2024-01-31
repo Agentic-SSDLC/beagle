@@ -1,0 +1,29 @@
+# https://pkg.go.dev/github.com/redhat-cop/operator-utils@v1.3.8/pkg/util/templates
+extensions:
+  - addsTo:
+      pack: codeql/go-all
+      extensible: sinkModel
+    data:
+      # string package, string type, boolean subtypes, string name, string signature, string ext, string input, string kind, string provenance
+      - ["github.com/redhat-cop/operator-utils/pkg/util/templates", "", False, "ProcessTemplate", "", "", "Argument[1..2]", "operators-template", "manual"]
+      - ["github.com/redhat-cop/operator-utils/pkg/util/templates", "", False, "ProcessTemplateArray", "", "", "Argument[1..2]", "operators-template", "manual"]
+      - ["github.com/redhat-cop/operator-utils/pkg/util", "ReconcilerBase", True, "CreateOrUpdateResource", "", "", "Argument[2..3]", "redhat-cop.operator-utils_ReconcilerBase", "manual"]
+      - ["github.com/redhat-cop/operator-utils/pkg/util", "ReconcilerBase", True, "CreateOrUpdateResources", "", "", "Argument[2..3]", "redhat-cop.operator-utils_ReconcilerBase", "manual"]
+      - ["github.com/redhat-cop/operator-utils/pkg/util", "ReconcilerBase", True, "CreateOrUpdateUnstructuredResources", "", "", "Argument[2..3]", "redhat-cop.operator-utils_ReconcilerBase", "manual"]
+      - ["github.com/redhat-cop/operator-utils/pkg/util", "ReconcilerBase", True, "DeleteResourceIfExists", "", "", "Argument[1]", "redhat-cop.operator-utils_ReconcilerBase", "manual"]
+      - ["github.com/redhat-cop/operator-utils/pkg/util", "ReconcilerBase", True, "DeleteResourcesIfExist", "", "", "Argument[1]", "redhat-cop.operator-utils_ReconcilerBase", "manual"]
+      - ["github.com/redhat-cop/operator-utils/pkg/util", "ReconcilerBase", True, "DeleteUnstructuredResources", "", "", "Argument[1]", "redhat-cop.operator-utils_ReconcilerBase", "manual"]
+      - ["github.com/redhat-cop/operator-utils/pkg/util", "ReconcilerBase", True, "CreateResourceIfNotExists", "", "", "Argument[3]", "redhat-cop.operator-utils_ReconcilerBase", "manual"]
+      - ["github.com/redhat-cop/operator-utils/pkg/util", "ReconcilerBase", True, "CreateResourcesIfNotExist", "", "", "Argument[3]", "redhat-cop.operator-utils_ReconcilerBase", "manual"]
+      - ["github.com/redhat-cop/operator-utils/pkg/util", "ReconcilerBase", True, "CreateUnstructuredResourcesIfNotExist", "", "", "Argument[3]", "redhat-cop.operator-utils_ReconcilerBase", "manual"]
+      - ["github.com/redhat-cop/operator-utils/pkg/util", "ReconcilerBase", True, "CreateOrUpdateTemplatedResources", "", "", "Argument[3..4]", "redhat-cop.operator-utils_ReconcilerBase", "manual"]
+      - ["github.com/redhat-cop/operator-utils/pkg/util", "ReconcilerBase", True, "CreateIfNotExistTemplatedResources", "", "", "Argument[3..4]", "redhat-cop.operator-utils_ReconcilerBase", "manual"]
+      - ["github.com/redhat-cop/operator-utils/pkg/util", "ReconcilerBase", True, "DeleteTemplatedResources", "", "", "Argument[1..2]", "redhat-cop.operator-utils_ReconcilerBase", "manual"]
+  - addsTo:
+      pack: codeql/go-all
+      extensible: summaryModel
+    data:
+      # string package, string type, boolean subtypes, string name, string signature, string ext, string input, string output, string kind, string provenance
+      - ["github.com/redhat-cop/operator-utils/pkg/util/templates", "", False, "ProcessTemplate", "", "", "Argument[1..2]", "ReturnValue[0]", "taint", "manual"]
+      - ["github.com/redhat-cop/operator-utils/pkg/util/templates", "", False, "ProcessTemplateArray", "", "", "Argument[1..2]", "ReturnValue[0]", "taint", "manual"]
+      - ["github.com/redhat-cop/operator-utils/pkg/util/templates", "", False, "NewLookupFunction", "", "", "Argument[0]", "ReturnValue", "taint", "manual"]

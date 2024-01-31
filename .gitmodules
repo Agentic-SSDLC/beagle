@@ -1,0 +1,4 @@
+[submodule "codeql/codeql-repo"]
+	path = codeql/codeql-repo
+	url = https://github.com/github/codeql.git
+	branch = codeql-cli-2.16.1

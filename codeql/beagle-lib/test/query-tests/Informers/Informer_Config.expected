@@ -1,0 +1,1 @@
+| main.go:68:5:68:18 | call to New | Informer is created with $@ for type $@ in function $@ | main.go:63:10:66:2 | struct literal | cache.Config structure literal | file://:0:0:0:0 | Pod | k8s.io/api/core/v1.Pod | main.go:25:1:69:1 | function declaration | main() |

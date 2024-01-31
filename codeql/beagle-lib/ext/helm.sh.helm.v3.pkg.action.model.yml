@@ -1,0 +1,14 @@
+# https://pkg.go.dev/k8s.io/client-go/tools/clientcmd
+extensions:
+  - addsTo:
+      pack: codeql/go-all
+      extensible: sinkModel
+    data:
+      # string package, string type, boolean subtypes, string name, string signature, string ext, string input, string kind, string provenance
+      - ["helm.sh/helm/v3/pkg/action", "Verify", True, "Run", "", "", "Argument[0]", "helm", "manual"]
+      - ["helm.sh/helm/v3/pkg/action", "Install", True, "Run", "", "", "Argument[0]", "helm", "manual"]
+      - ["helm.sh/helm/v3/pkg/action", "Install", True, "RunWithContext", "", "", "Argument[1]", "helm", "manual"]
+      - ["helm.sh/helm/v3/pkg/action", "Rollback", True, "Run", "", "", "Argument[0]", "helm", "manual"]
+      - ["helm.sh/helm/v3/pkg/action", "Upgrade", True, "Run", "", "", "Argument[1]", "helm", "manual"]
+      - ["helm.sh/helm/v3/pkg/action", "Upgrade", True, "RunWithContext", "", "", "Argument[1]", "helm", "manual"]
+      - ["helm.sh/helm/v3/pkg/action", "Uninstall", True, "Run", "", "", "Argument[0]", "helm", "manual"]

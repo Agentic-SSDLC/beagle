@@ -1,0 +1,36 @@
+version: v0.2.0
+input:
+  root: MergeSarifFileInput
+  objects:
+    MergeSarifFileInput:
+      id: MergeSarifFileInput
+      properties:
+        base_path:
+          required: true
+          type:
+            type_id: string
+        input_sarif_filenames:
+          required: true
+          type:
+            type_id: list
+            items:
+              type_id: string
+        sarif_merged_filename:
+          required: true
+          type:
+            type_id: string
+steps:
+  merge_sarif_files:
+    plugin:
+      src: localhost/beagle
+      deployment_type: image
+    step: merge_sarif_files
+    input:
+      base_path: !expr $.input.base_path
+      input_sarif_filenames: !expr $.input.input_sarif_filenames
+      sarif_merged_filename: !expr $.input.sarif_merged_filename
+outputs:
+  success:
+    base_path: !expr $.input.base_path
+    ok_merge_sarif_files: !wait-optional $.steps.merge_sarif_files.outputs.success.sarif_merged_file_path
+    error_merge_sarif_files: !wait-optional $.steps.merge_sarif_files.outputs.error

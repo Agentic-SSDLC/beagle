@@ -1,0 +1,10 @@
+deployers:
+  image: 
+    deployer_name: podman
+    deployment:
+      imagePullPolicy: Never
+log:
+  level: error
+logged_outputs:
+  error:
+    level: debug

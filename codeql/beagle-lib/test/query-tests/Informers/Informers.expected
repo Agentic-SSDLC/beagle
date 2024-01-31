@@ -1,0 +1,37 @@
+edges
+| main.go:13:19:13:21 | definition of obj | main.go:14:20:14:22 | obj | provenance |  |
+| main.go:13:19:13:21 | definition of obj | main.go:14:20:14:22 | obj | provenance |  |
+| main.go:14:20:14:22 | obj | main.go:14:2:14:23 | []type{args} | provenance | Sink:MaD:292 |
+| main.go:14:20:14:22 | obj | main.go:14:2:14:23 | []type{args} | provenance | Sink:MaD:292 |
+| main.go:17:26:17:28 | definition of obj | main.go:18:15:18:17 | obj | provenance |  |
+| main.go:18:15:18:17 | obj | main.go:13:19:13:21 | definition of obj | provenance |  |
+| main.go:32:18:32:20 | definition of obj | main.go:33:25:33:27 | obj | provenance |  |
+| main.go:33:25:33:27 | obj | main.go:33:5:33:28 | []type{args} | provenance | Sink:MaD:292 |
+| main.go:50:20:50:25 | definition of oldObj | main.go:51:24:51:29 | oldObj | provenance |  |
+| main.go:50:28:50:33 | definition of newObj | main.go:52:24:52:29 | newObj | provenance |  |
+| main.go:51:24:51:29 | oldObj | main.go:51:4:51:30 | []type{args} | provenance | Sink:MaD:292 |
+| main.go:52:24:52:29 | newObj | main.go:52:4:52:30 | []type{args} | provenance | Sink:MaD:292 |
+nodes
+| main.go:13:19:13:21 | definition of obj | semmle.label | definition of obj |
+| main.go:13:19:13:21 | definition of obj | semmle.label | definition of obj |
+| main.go:14:2:14:23 | []type{args} | semmle.label | []type{args} |
+| main.go:14:20:14:22 | obj | semmle.label | obj |
+| main.go:14:20:14:22 | obj | semmle.label | obj |
+| main.go:17:26:17:28 | definition of obj | semmle.label | definition of obj |
+| main.go:18:15:18:17 | obj | semmle.label | obj |
+| main.go:32:18:32:20 | definition of obj | semmle.label | definition of obj |
+| main.go:33:5:33:28 | []type{args} | semmle.label | []type{args} |
+| main.go:33:25:33:27 | obj | semmle.label | obj |
+| main.go:50:20:50:25 | definition of oldObj | semmle.label | definition of oldObj |
+| main.go:50:28:50:33 | definition of newObj | semmle.label | definition of newObj |
+| main.go:51:4:51:30 | []type{args} | semmle.label | []type{args} |
+| main.go:51:24:51:29 | oldObj | semmle.label | oldObj |
+| main.go:52:4:52:30 | []type{args} | semmle.label | []type{args} |
+| main.go:52:24:52:29 | newObj | semmle.label | newObj |
+subpaths
+#select
+| main.go:13:1:15:1 | function declaration | main.go:13:19:13:21 | definition of obj | main.go:14:2:14:23 | []type{args} | $@: $@ -> $@ | main.go:13:1:15:1 | function declaration | externalFunc | main.go:13:19:13:21 | definition of obj | definition of obj | main.go:14:2:14:23 | []type{args} | []type{args} |
+| main.go:17:1:20:1 | function declaration | main.go:17:26:17:28 | definition of obj | main.go:14:2:14:23 | []type{args} | $@: $@ -> $@ | main.go:17:1:20:1 | function declaration | externalProcessFunc | main.go:17:26:17:28 | definition of obj | definition of obj | main.go:14:2:14:23 | []type{args} | []type{args} |
+| main.go:32:13:34:4 | function literal | main.go:32:18:32:20 | definition of obj | main.go:33:5:33:28 | []type{args} | $@: $@ -> $@ | main.go:32:13:34:4 | function literal | Anonymous Function | main.go:32:18:32:20 | definition of obj | definition of obj | main.go:33:5:33:28 | []type{args} | []type{args} |
+| main.go:50:15:53:3 | function literal | main.go:50:20:50:25 | definition of oldObj | main.go:51:4:51:30 | []type{args} | $@: $@ -> $@ | main.go:50:15:53:3 | function literal | Anonymous Function | main.go:50:20:50:25 | definition of oldObj | definition of oldObj | main.go:51:4:51:30 | []type{args} | []type{args} |
+| main.go:50:15:53:3 | function literal | main.go:50:28:50:33 | definition of newObj | main.go:52:4:52:30 | []type{args} | $@: $@ -> $@ | main.go:50:15:53:3 | function literal | Anonymous Function | main.go:50:28:50:33 | definition of newObj | definition of newObj | main.go:52:4:52:30 | []type{args} | []type{args} |

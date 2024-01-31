@@ -1,0 +1,11 @@
+--- a/operations/copy_op.py
++++ b/operations/copy_op.py
+@@ -74,7 +74,7 @@
+             + (output_split[1] or ".sarif")
+         )
+     with open(output_file_path, "w", encoding="utf-8") as file_out:
+-        json.dump(sarif_data_out, file_out, indent=4)
++        json.dump(sarif_data_out, file_out)
+     runs_string = "1 run" if run_count == 1 else f"{run_count} runs"
+     files_string = (
+         "1 SARIF file" if input_file_count == 1 else f"{input_file_count} SARIF files"

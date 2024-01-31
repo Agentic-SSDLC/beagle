@@ -1,0 +1,4 @@
+base_path: ./output
+# Merge all files ending in ".sarif" inside each directory with a "database.zip" file
+input_sarif_filenames: ["*.sarif"]
+sarif_merged_filename: "merged.sarif"

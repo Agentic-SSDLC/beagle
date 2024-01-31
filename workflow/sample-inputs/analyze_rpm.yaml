@@ -1,0 +1,6 @@
+base_path: /output/rpms/nano/8.1/
+queries: "codeql/cpp-queries:codeql-suites/cpp-security-and-quality.qls codeql/cpp-queries:codeql-suites/cpp-security-experimental.qls codeql/cpp-queries:codeql-suites/cpp-security-extended.qls"
+results_filename: "result.sarif"
+job_resource_config:
+  job_memory: 4GB
+  job_cpu_threads: 2

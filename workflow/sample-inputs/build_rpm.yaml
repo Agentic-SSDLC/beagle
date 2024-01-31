@@ -1,0 +1,7 @@
+rpm: nano
+storage_path: ./output
+language: auto
+job_resource_config:
+  job_memory: 4GB
+  job_cpu_threads: 2
+

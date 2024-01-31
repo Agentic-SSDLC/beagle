@@ -1,0 +1,14 @@
+deployers:
+  image: 
+    deployer_name: podman
+    deployment:
+      imagePullPolicy: Never
+      host:
+        Binds:
+          - ./rpm-output:/output:z
+          #- ./plugin.py:/plugin.py:z
+log:
+  level: debug
+logged_outputs:
+  error:
+    level: debug

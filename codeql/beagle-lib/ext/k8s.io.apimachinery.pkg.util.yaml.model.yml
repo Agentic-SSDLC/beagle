@@ -1,0 +1,11 @@
+# Opportunistic flow step fixtures
+# https://pkg.go.dev/k8s.io/apimachinery/pkg/util/yaml#NewYAMLOrJSONDecoder
+extensions:
+  - addsTo:
+      pack: codeql/go-all
+      extensible: summaryModel
+    data:
+      # string package, string type, boolean subtypes, string name, string signature, string ext, string input, string output, string kind, string provenance
+      - ["k8s.io/apimachinery/pkg/util/yaml", "", False, "NewYAMLOrJSONDecoder", "", "", "Argument[0]", "ReturnValue", "taint", "manual"]
+      - ["k8s.io/apimachinery/pkg/util/yaml", "YAMLOrJSONDecoder", True, "Decode", "", "", "Argument[-1]", "Argument[0]", "taint", "manual"]
+      - ["k8s.io/apimachinery/pkg/runtime", "unstructuredConverter", True, "FromUnstructured", "", "", "Argument[0]", "Argument[1]", "taint", "manual"]

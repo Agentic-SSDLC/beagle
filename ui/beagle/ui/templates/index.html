@@ -1,0 +1,326 @@
+{{template "base.html" .}}
+
+{{define "title"}}Beagle{{end}}
+
+{{define "pre-section"}}
+<header class="header header-extra">
+    <section class="container">
+        <div class="row">
+            <div class="column column-80">
+                <h1>Global Metrics</h1>
+                <dl>
+                    <dt>Number of repositories scanned: {{ .Metrics.NumberRepositories }}</dt>
+                    <dt>Cumulated number of lines of code scanned: {{humanizeLinesOfCode .Metrics.LinesOfCode }}</dt>
+                    <dt>Global rule severity count:
+                        <dl>
+                            <dt>
+                                <sl-tooltip>
+                                    <span slot="content">This severity rating is <b>only</b> returned by "Other (standard library)".</span>
+                                    <sl-icon name="dash-circle"></sl-icon>&nbsp;Error: {{index .Metrics.QueryResultsSeverity "error"}}
+                                </sl-tooltip>
+                            </dt>
+                            <dt>
+                                <sl-icon name="exclamation-triangle"></sl-icon>&nbsp;Warning:
+                                {{index .Metrics.QueryResultsSeverity "warning"}}
+                            </dt>
+                            <dt>
+                                <sl-icon name="info-circle"></sl-icon>&nbsp;Info:
+                                {{index .Metrics.QueryResultsSeverity "info"}}
+                            </dt>
+                            <dt>
+                                <sl-tooltip>
+                                    <span slot="content">This severity rating is <b>only</b> returned by "Other (standard library)".</span>
+                                    <sl-icon name="eye"></sl-icon>&nbsp;Recommendation: {{index .Metrics.QueryResultsSeverity "recommendation"}}
+                                </sl-tooltip>
+                            </dt>
+                        </dl>
+                    </dt>
+                </dl>
+            </div>
+
+            <div class="column column-20" style="display: flex; align-items: center">
+                <button onclick="tour.show();">Give me the Tour</button>
+            </div>
+        </div>
+    </section>
+</header>
+{{end}}
+
+{{define "iconForRule"}}
+    {{ $ruleId := index . 0 }}
+    {{ $ruleToLevel := index . 1 }}
+
+    {{ if eq (index $ruleToLevel $ruleId) "warning" }}
+        <sl-icon name="exclamation-triangle"></sl-icon>
+    {{else if eq (index $ruleToLevel $ruleId) "info" }}
+        <sl-icon name="info-circle"></sl-icon>
+    {{else if eq (index $ruleToLevel $ruleId) "error" }}
+        <sl-icon name="dash-circle"></sl-icon>
+    {{else if eq (index $ruleToLevel $ruleId) "recommendation" }}
+        <sl-icon name="eye"></sl-icon>
+    {{end}}
+{{end}}
+
+{{define "section"}}
+<form class="filter-form" id="filters" method="POST">
+    <label for="filter_queries">Filter Queries</label>
+    <sl-tree class="tree-selectable" name="filter_queries" selection="multiple">
+        <sl-tree-item {{categoryExpandedSelected $.PreviousFilterQueries .BucketRuleIds.BeagleIndicators}}>
+            Beagle Indicators
+            {{range $k, $ruleId := .BucketRuleIds.BeagleIndicators}}
+                <sl-tree-item name="{{$ruleId}}" value="{{$ruleId}}" {{ruleSelected $.PreviousFilterQueries $ruleId}}>
+                    {{$ruleId}} &nbsp;
+                    {{template "iconForRule" (valuesToArray $ruleId $.RulesToLevels)}}
+                    {{index $.RulesCount $ruleId}}
+                </sl-tree-item>
+            {{end}}
+        </sl-tree-item>
+        <sl-tree-item {{categoryExpandedSelected $.PreviousFilterQueries .BucketRuleIds.BeaglePathQueries}}>
+            Beagle Path Queries
+            {{range $k, $ruleId := .BucketRuleIds.BeaglePathQueries}}
+                <sl-tree-item name="{{$ruleId}}" value="{{$ruleId}}" {{ruleSelected $.PreviousFilterQueries $ruleId}}>
+                    {{$ruleId}} &nbsp;
+                    {{template "iconForRule" (valuesToArray $ruleId $.RulesToLevels)}}
+                    {{index $.RulesCount $ruleId}}
+                </sl-tree-item>            {{end}}
+        </sl-tree-item>
+        <sl-tree-item {{categoryExpandedSelected $.PreviousFilterQueries .BucketRuleIds.Other}}>
+            Other (standard library)
+            {{range $k, $ruleId := .BucketRuleIds.Other}}
+                <sl-tree-item name="{{$ruleId}}" value="{{$ruleId}}" {{ruleSelected $.PreviousFilterQueries $ruleId}}>
+                    {{$ruleId}} &nbsp;
+                    {{template "iconForRule" (valuesToArray $ruleId $.RulesToLevels)}}
+                    {{index $.RulesCount $ruleId}}
+                </sl-tree-item>            {{end}}
+        </sl-tree-item>
+    </sl-tree>
+
+    <input class="button-primary float-right" type="submit" value="Filter">
+</form>
+
+<h1>{{with $.OnlyType}}{{.}}{{else}} Operators and RPMs {{end}}</h1>
+
+{{if .BeagleResults}}
+{{range $key, $br := .BeagleResults}}
+<sl-details>
+    <div slot="summary">
+        {{displayName $br.Metadata}}
+        &nbsp;&nbsp;&nbsp;&nbsp;
+        {{if gt (index .Metrics.QueryResultsSeverity "error") 0}}
+        <sl-icon name="dash-circle"></sl-icon>
+        {{index .Metrics.QueryResultsSeverity "error"}}
+        &nbsp;
+        {{end}}
+        {{if gt (index $br.Metrics.QueryResultsSeverity "warning") 0}}
+        <sl-icon name="exclamation-triangle"></sl-icon>
+        {{index $br.Metrics.QueryResultsSeverity "warning"}}
+        &nbsp;
+        {{end}}
+        {{if gt (index .Metrics.QueryResultsSeverity "info") 0}}
+        <sl-icon name="info-circle"></sl-icon>
+        {{index .Metrics.QueryResultsSeverity "info"}}
+        {{end}}
+        &nbsp;
+        {{if gt (index .Metrics.QueryResultsSeverity "recommendation") 0}}
+        <sl-icon name="eye"></sl-icon>
+        {{index .Metrics.QueryResultsSeverity "recommendation"}}
+        {{end}}
+    </div>
+    {{with $br.SbomProducts }}
+        <span>This repository is linked to the following offering(s):</span>
+        <ul>
+        {{range $i, $offering := $br.SbomProducts}}<li><a href="/offerings#{{ $offering.GeneratedId }}">{{ $offering.Name }}</a></li>{{end}}
+        </ul>
+    {{end}}
+    <p><a href="/result/{{ $br.Metadata.PrettyName }}">All Scan Results</a></p>
+    <div>
+        <span>Beagle Indicators:</span>
+        <ul>
+        {{range $ruleId, $ruleCount := $br.Metrics.QueryResultsRuleIdCount }}
+            {{if ruleIdIsIndicator $ruleId }}
+            <li><a href="/result/{{ $br.Metadata.PrettyName }}#{{$ruleId}}">{{ $ruleId }}</a>:
+                {{template "iconForRule" (valuesToArray $ruleId $br.Metrics.RuleToLevel)}} {{ $ruleCount }}</li>
+            {{end}}
+        {{end}}
+        </ul>
+    </div>
+    <div>
+        <span>Beagle Path Queries:</span>
+        <ul>
+        {{range $ruleId, $ruleCount := $br.Metrics.QueryResultsRuleIdCount }}
+            {{if ruleIdIsPathQuery $ruleId }}
+            <li><a href="/result/{{ $br.Metadata.PrettyName }}#{{$ruleId}}">{{ $ruleId }}</a>:
+                {{template "iconForRule" (valuesToArray $ruleId $br.Metrics.RuleToLevel)}} {{ $ruleCount }}</li>
+            {{end}}
+        {{end}}
+        </ul>
+    </div>
+    <div>
+        <span>Other (standard library):</span>
+        <ul>
+        {{range $ruleId, $ruleCount := $br.Metrics.QueryResultsRuleIdCount }}
+            {{if isRuleIdStdLib $ruleId }}
+            <li><a href="/result/{{ $br.Metadata.PrettyName }}#{{$ruleId}}">{{ $ruleId }}</a>:
+                {{template "iconForRule" (valuesToArray $ruleId $br.Metrics.RuleToLevel)}} {{ $ruleCount }}</li>
+            {{end}}
+        {{end}}
+        </ul>
+    </div>
+</sl-details>
+{{end}}
+{{else}}
+<p class="no-results">No results to show</p>
+{{end}}
+{{end}}
+
+{{define "custom-script"}}
+<script type="module" defer>
+// Wiring to send the tree-items in the form
+const form = document.getElementById('filters');
+
+await Promise.all([
+    customElements.whenDefined('sl-tree'),
+]).then(() => {
+    form.addEventListener('formdata', event => {
+        Array.from(form.getElementsByTagName("sl-tree-item"))
+            .filter(item => item.hasAttribute("value") && item.hasAttribute("selected"))
+            .forEach(v => event.formData.append("filter_queries", v.getAttribute("value")));
+    });
+});
+
+/*
+ * Tour guide
+ */
+const tour = new Shepherd.Tour({
+    useModalOverlay: true,
+    defaultStepOptions: {
+        classes: 'bigger-text',
+        scrollTo: { behavior: 'smooth', block: 'center' },
+        keyboardNavigation: true,
+    }
+});
+
+tour.addStep({
+    id: 'welcome',
+    text: '<p>Welcome to Beagle, this interface displays results from customized CodeQL queries used to scan OpenShift Operators.</p>' +
+        '<p>Only software written in Go hosted on <i>public</i> GitHub repositories is eligible for scanning.</p>',
+    attachTo: {
+        element: 'body > main > nav > section',
+        on: 'bottom'
+    },
+    buttons: [
+        {
+            action: tour.cancel,
+            classes: 'shepherd-button-secondary',
+            text: 'Exit'
+        },
+        {
+            text: 'Next',
+            action: tour.next
+        }
+    ]
+});
+
+tour.addStep({
+    id: 'global-metrics',
+    text: '<p>Metrics for all scanned OpenShift Operators. Filtering does not change these global results.</p>',
+    attachTo: {
+        element: 'body > main > header > section > div > div.column.column-80',
+        on: 'right'
+    },
+    buttons: [
+        {
+            action: tour.back,
+            classes: 'shepherd-button-secondary',
+            text: 'Back'
+        },
+        {
+            text: 'Next',
+            action: tour.next
+        }
+    ]
+});
+
+tour.addStep({
+    id: 'error-severity',
+    text: `<p>The <b>Error</b> severity of findings is only used by CodeQL's default queries library. Those are not tuned to OpenShift Operators and might contain higher number of false positives.</p>`,
+    attachTo: {
+        element: 'body > main > header > section > div > div.column.column-80 > dl > dt:nth-child(3) > dl > dt:nth-child(1)',
+        on: 'right'
+    },
+    buttons: [
+        {
+            action: tour.back,
+            classes: 'shepherd-button-secondary',
+            text: 'Back'
+        },
+        {
+            text: 'Next',
+            action: tour.next,
+        }
+    ]
+});
+
+tour.addStep({
+    id: 'repository',
+    text: `<p>Results are grouped by GitHub repositories. One repository <i>typically</i> contains a unique OpenShift controller/operator.</p>`,
+    attachTo: {
+        element: 'body > main > section > sl-details:nth-child(3)',
+        on: 'top'
+    },
+    buttons: [
+        {
+            action: tour.back,
+            classes: 'shepherd-button-secondary',
+            text: 'Back'
+        },
+        {
+            text: 'Next',
+            action: tour.next
+        }
+    ]
+});
+
+tour.addStep({
+    id: 'filters',
+    text: `<p>Refine the list of operators shown based on rules results by applying filters.</p>`,
+    attachTo: {
+        element: '#filters',
+        on: 'bottom'
+    },
+    buttons: [
+        {
+            action: tour.back,
+            classes: 'shepherd-button-secondary',
+            text: 'Back'
+        },
+        {
+            text: 'Next',
+            action: tour.next
+        }
+    ]
+});
+
+tour.addStep({
+    id: 'alpha',
+    text: `<p>This is an <b>alpha</b> release, there may be dragons. Please create an issue on the GitLab for false positives/negatives in Beagle's queries.</p>`,
+    attachTo: {
+        element: 'body > main > nav > section > sl-tag',
+        on: 'bottom'
+    },
+    buttons: [
+        {
+            action: tour.back,
+            classes: 'shepherd-button-secondary',
+            text: 'Back'
+        },
+        {
+            text: 'End',
+            action: tour.cancel
+        }
+    ]
+});
+
+window.tour = tour;
+</script>
+{{end}}

@@ -1,0 +1,7 @@
+---
+name: redhat/beagle-lib-tests
+dependencies:
+  redhat/beagle-lib: ^0.0.1
+  redhat/beagle-queries-indicators: ^0.0.1  # Required for the Informer .qlref tests
+extractor: go
+tests: .

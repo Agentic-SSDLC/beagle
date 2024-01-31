@@ -1,0 +1,3 @@
+config:
+  job_memory: 4GB
+  job_cpu_threads: 2
